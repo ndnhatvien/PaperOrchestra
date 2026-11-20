@@ -132,6 +132,10 @@ python skills/paper-orchestra/scripts/anti_leakage_check.py \
 # decimal precision. ERRORs block; WARNs go into the re-prompt.
 python skills/section-writing-agent/scripts/table_lint.py \
     workspace/drafts/paper.tex
+
+# Math sanity: balanced math environments, equation cross-references, Big-O notation
+python skills/section-writing-agent/scripts/math_sanity.py \
+    workspace/drafts/paper.tex
 ```
 
 If any gate fails, **re-prompt the writing call** with the gate's error

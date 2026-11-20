@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased] — Wireless 6G & IC Design Adaptation
+
+Domain specialization package adapting PaperOrchestra for Wireless Communications, 6G Networks, and Integrated Circuit (IC) Design / VLSI.
+
+### Added
+
+- **`templates/ieee_transactions/` & `templates/ieee_conference/`** — Bundled official `IEEEtran.cls` and `IEEEtran.bst` with pre-configured `template.tex` and `guidelines.md` for journal (JSAC, TWC, JSSC, TCAS) and conference (GLOBECOM, ICC, ISSCC, DAC, DATE) submissions. Tested against `pdflatex` compilation.
+- **`skills/shared/domain_rhetoric_wireless_6g.md`** — Rhetorical blueprints and mathematical notation standards for 6G wireless papers: vector/matrix conventions ($\mathbf{h}, \mathbf{H}^H, \mathcal{CN}$), System & Channel Model templates, optimization problem formulation ($\mathcal{P}_1$ max sum-rate subject to QoS and power), and simulation presentation standards.
+- **`skills/shared/domain_rhetoric_ic_design.md`** — Rhetorical blueprints for chip design: Power-Performance-Area (PPA) standards, Walden/Schreier Figure of Merit (FoM), transistor-level circuit narratives, EDA sign-off guidelines, and mandatory State-of-the-Art comparison tables.
+- **`math_sanity.py` (section-writing-agent)** — Deterministic quality gate checking display/inline math delimiter balance, equation cross-reference integrity (`\eqref{...}` vs `\label{...}`), unreferenced equations, and Big-O notation (`\mathcal{O}(\cdot)`).
+- **`test_math_sanity.py`** — 9 stdlib-only unit tests covering math balance, equation cross-references, and notation standards.
+- **`extract_eda_wireless_logs.py` (agent-research-aggregator)** — Deterministic extractor for Synopsys/Cadence/OpenROAD EDA reports (timing slack, frequency, cell area, dynamic/leakage power) and simulation CSV logs (SNR, BER, Sum-Rate) directly into markdown tables for `experimental_log.md`.
+- **`test_extract_eda_wireless_logs.py`** — 2 stdlib-only unit tests for EDA and wireless simulation log parsing.
+- **Transposed SOTA comparison table support in `table_lint.py`** — Added support for hardware comparison tables where metrics are rows and prior works are columns, validating row-wise metric arrows and constant precision per metric.
+- **2 complete domain examples**:
+  - `examples/wireless-6g-ris-beamforming/`: RIS-assisted sub-THz 6G beamforming with FP-ADMM optimization.
+  - `examples/ic-design-ai-accelerator/`: 28nm near-threshold edge AI accelerator with EDA PPA sign-off metrics.
+
+---
+
 ## [v0.3.0] — 2026-09-21
 
 Four new deterministic gates and a rhetorical reference layer for the drafting

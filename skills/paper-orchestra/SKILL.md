@@ -29,7 +29,7 @@ The workspace MUST contain:
 |---|---|---|---|
 | `workspace/inputs/idea.md` | `I` | yes | Idea Summary (Sparse or Dense variant — see `references/io-contract.md`) |
 | `workspace/inputs/experimental_log.md` | `E` | yes | Experimental Log: setup, raw numeric data, qualitative observations |
-| `workspace/inputs/template.tex` | `T` | yes | LaTeX template for the target conference (with `\section{...}` commands) |
+| `workspace/inputs/template.tex` | `T` | yes | LaTeX template for the target conference/journal (e.g. from `templates/ieee_transactions/` or `templates/ieee_conference/`) |
 | `workspace/inputs/conference_guidelines.md` | `G` | yes | Formatting rules, page limit, mandatory sections |
 | `workspace/inputs/figures/` | `F` | no | Optional pre-existing figures. If empty, the plotting agent generates everything. |
 

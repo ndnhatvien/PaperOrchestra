@@ -105,6 +105,48 @@ class TestWarnings(unittest.TestCase):
         self.assertNotIn("no-metric-direction", found)
 
 
+class TestTransposedHardwareTable(unittest.TestCase):
+    def test_clean_transposed_comparison_table_passes(self):
+        table = r"""
+        \begin{table*}[t]
+        \centering
+        \caption{Comparison with prior art accelerators evaluated on ResNet-50 under identical voltage scaling.}
+        \label{tab:hardware_comparison}
+        \begin{tabular}{lccc}
+        \toprule
+        \textbf{Metric} & \textbf{Prior Art A} & \textbf{Prior Art B} & \textbf{This Work} \\
+        \midrule
+        Technology [nm] & 28 & 28 & 28 \\
+        Supply Voltage [V] & 0.90 & 0.85 & 0.80 \\
+        Core Area [mm$^2$] $\downarrow$ & 1.25 & 0.95 & 0.42 \\
+        Total Power [mW] $\downarrow$ & 120.5 & 85.0 & 45.2 \\
+        Energy Efficiency [TOPS/W] $\uparrow$ & 14.5 & 22.0 & 54.8 \\
+        \bottomrule
+        \end{tabular}
+        \end{table*}
+        """
+        found = codes(table)
+        self.assertEqual(found, set())
+
+    def test_transposed_table_missing_arrow_warns(self):
+        table = r"""
+        \begin{table}[t]
+        \centering
+        \caption{Comparison with prior art accelerators evaluated on ResNet-50 under identical voltage scaling.}
+        \label{tab:hardware_comparison_bad}
+        \begin{tabular}{lcc}
+        \toprule
+        \textbf{Metric} & \textbf{Prior Art} & \textbf{This Work} \\
+        \midrule
+        Core Area [mm$^2$] & 1.25 & 0.42 \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+        """
+        found = codes(table)
+        self.assertIn("no-metric-direction", found)
+
+
 class TestCellHelpers(unittest.TestCase):
     def test_bold_numbers_are_numeric(self):
         self.assertTrue(is_numeric(r"\textbf{85.4}"))

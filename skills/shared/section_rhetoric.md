@@ -268,6 +268,17 @@ Only the second belongs in a Conclusion.
 
 ---
 
+## Domain-Specific Rhetoric Extensions
+
+For specialized engineering disciplines with strict conventions:
+
+- **Wireless Communications & 6G Networks** (IEEE JSAC, TWC, TCOM, GLOBECOM):
+  See [`domain_rhetoric_wireless_6g.md`](domain_rhetoric_wireless_6g.md) for mathematical notation standards ($\mathbf{h}, \mathbf{H}^H, \mathrm{SINR}, \mathcal{CN}$), System & Channel Model blueprints, optimization problem formulation templates ($(\mathcal{P}_1)$ max sum-rate subject to QoS and power), and simulation curve standards.
+- **Integrated Circuit (IC) Design & VLSI Systems** (IEEE ISSCC, JSSC, DAC, VLSI):
+  See [`domain_rhetoric_ic_design.md`](domain_rhetoric_ic_design.md) for Power-Performance-Area (PPA) reporting, Walden/Schreier Figure of Merit (FoM), transistor-level circuit narratives, EDA sign-off guidelines, and mandatory State-of-the-Art comparison tables.
+
+---
+
 ## Attribution
 
 The abstract/introduction/method templates here are adapted from

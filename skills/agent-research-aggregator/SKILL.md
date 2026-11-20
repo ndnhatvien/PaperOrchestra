@@ -358,4 +358,9 @@ python skills/agent-research-aggregator/scripts/format_po_inputs.py \
     --synthesis workspace/ara/synthesis.json \
     --out workspace/inputs/ \
     --report workspace/ara/aggregation_report.md
+
+# Direct Hardware / EDA / Wireless log extraction (deterministic, no LLM):
+python skills/agent-research-aggregator/scripts/extract_eda_wireless_logs.py \
+    --in /path/to/timing_or_simulation.rpt \
+    --out workspace/inputs/experimental_log.md --append
 ```

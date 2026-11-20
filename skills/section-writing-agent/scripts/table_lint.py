@@ -129,23 +129,49 @@ def lint_table(t: dict, after_conclusion: bool) -> list[dict]:
     header, data = rows[0], rows[1:]
     width = len(header)
 
-    for col in range(width):
-        cells = [r[col] for r in data if len(r) == width]
-        numeric = [c for c in cells if is_numeric(c)]
-        if not cells or len(numeric) < max(2, int(0.8 * len(cells))):
-            continue  # not a numeric metric column
+    first_head = strip_cell(header[0]).lower() if header else ""
+    is_transposed = any(term in first_head for term in ("metric", "parameter", "specification", "characteristic", "feature", "item"))
 
-        head = header[col] if col < len(header) else ""
-        if not any(a in head for a in METRIC_ARROWS):
-            add("WARN", "no-metric-direction",
-                f"numeric column {col + 1} ({strip_cell(head)!r}) has no ↑/↓ marker; "
-                "a reviewer should not have to infer which direction is better")
+    if is_transposed:
+        # Transposed SOTA comparison table (common in hardware/IC design):
+        # Rows are metrics, columns are papers/chips (e.g. This Work vs Prior Art)
+        NON_DIRECTIONAL = ("tech", "process", "node", "voltage", "year", "ref", "conference", "journal", "precision", "topology")
+        for row_idx, r in enumerate(data):
+            if len(r) < 2:
+                continue
+            row_label = strip_cell(r[0])
+            row_label_lower = row_label.lower()
+            val_cells = r[1:]
+            numeric = [c for c in val_cells if is_numeric(c)]
+            if len(numeric) >= max(2, int(0.7 * len(val_cells))):
+                is_non_directional = any(nd in row_label_lower for nd in NON_DIRECTIONAL)
+                if not is_non_directional and not any(a in r[0] for a in METRIC_ARROWS):
+                    add("WARN", "no-metric-direction",
+                        f"metric row {row_idx + 1} ({row_label!r}) has no ↑/↓ marker; "
+                        "a reviewer should not have to infer which direction is better")
+                precisions = {decimals(c) for c in numeric}
+                if len(precisions) > 1:
+                    add("WARN", "mixed-precision",
+                        f"metric row {row_idx + 1} ({row_label!r}) mixes decimal precision "
+                        f"{sorted(precisions)}; keep it constant across works")
+    else:
+        for col in range(width):
+            cells = [r[col] for r in data if len(r) == width]
+            numeric = [c for c in cells if is_numeric(c)]
+            if not cells or len(numeric) < max(2, int(0.8 * len(cells))):
+                continue  # not a numeric metric column
 
-        precisions = {decimals(c) for c in numeric}
-        if len(precisions) > 1:
-            add("WARN", "mixed-precision",
-                f"numeric column {col + 1} ({strip_cell(head)!r}) mixes decimal precision "
-                f"{sorted(precisions)}; keep it constant within a metric column")
+            head = header[col] if col < len(header) else ""
+            if not any(a in head for a in METRIC_ARROWS):
+                add("WARN", "no-metric-direction",
+                    f"numeric column {col + 1} ({strip_cell(head)!r}) has no ↑/↓ marker; "
+                    "a reviewer should not have to infer which direction is better")
+
+            precisions = {decimals(c) for c in numeric}
+            if len(precisions) > 1:
+                add("WARN", "mixed-precision",
+                    f"numeric column {col + 1} ({strip_cell(head)!r}) mixes decimal precision "
+                    f"{sorted(precisions)}; keep it constant within a metric column")
 
     return findings
 
