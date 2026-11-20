@@ -224,6 +224,14 @@ The accepted snapshot is copied to `workspace/final/paper.tex`.
 
 ### 6. Compile and finalize
 
+Stage all resources (figures, `refs.bib`, LaTeX style files), compile multi-pass
+with BibTeX, and verify that there are no fatal TeX errors or unresolved citations:
+
+```bash
+python skills/paper-orchestra/scripts/compile_paper.py --workspace workspace/
+```
+
+Or run manual compilation:
 ```bash
 cd workspace/final && latexmk -pdf paper.tex
 ```

@@ -178,6 +178,23 @@ Output is a normalized candidate list ready to merge into
 cutoff, dedup) is unchanged. See `references/serply-search-cookbook.md` for
 the full recipe, query patterns, cost estimates, and security notes.
 
+#### Free arXiv as a Phase 1 backend (no API key, ideal for Wireless 6G & IC Design)
+
+For technical preprints in Information Theory (`cs.IT`), Signal Processing (`eess.SP`),
+Hardware Architecture (`cs.AR`), and Machine Learning, you can query the official public
+arXiv API using `scripts/arxiv_search.py`. It requires **no API key** and has no auth limits:
+
+```bash
+python skills/literature-review-agent/scripts/arxiv_search.py \
+    --query "RIS reconfigurable intelligent surface 6G beamforming" \
+    --category "eess.SP" \
+    --num-results 15 \
+    --discovered-for "related_work[1]"
+```
+
+Output is a normalized candidate list with extracted title, authors, publication year,
+and canonical arXiv abstract URLs ready for Phase 2 cross-verification.
+
 Combine all discovered candidates into a single working list. Tag each with
 the originating query ID so you can later attribute it to "intro" vs
 "related_work[i]".

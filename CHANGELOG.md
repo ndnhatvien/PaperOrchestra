@@ -22,6 +22,10 @@ Domain specialization package adapting PaperOrchestra for Wireless Communication
 - **2 complete domain examples**:
   - `examples/wireless-6g-ris-beamforming/`: RIS-assisted sub-THz 6G beamforming with FP-ADMM optimization.
   - `examples/ic-design-ai-accelerator/`: 28nm near-threshold edge AI accelerator with EDA PPA sign-off metrics.
+- **`arxiv_search.py` (literature-review-agent)** — Free, keyless arXiv API client for Phase 1 candidate discovery in `cs.IT`, `eess.SP`, `cs.AR`, and machine learning, with 4 unit tests.
+- **Engineering plot support in `render_matplotlib.py`** — Added `semilogy` (log-scale BER/SER curves), `cdf` (cumulative distribution function), `pareto` (PPA trade-offs), and `shmoo` (voltage vs frequency Pass/Fail matrices).
+- **`compile_paper.py` (paper-orchestra)** — Robust automated compiler that stages `paper.tex`, `refs.bib`, figures, and `.cls`/`.bst` files into `workspace/final/`, runs multi-pass `latexmk` or `pdflatex` + `bibtex`, parses logs, and verifies that no undefined citations remain.
+- **`da-reviewer-ieee.md` (content-refinement-agent)** — Specialized Devil's Advocate adversarial protocol targeting physical realism (imperfect CSI, realistic power dissipation models, near-field effects) and silicon validity (mismatched process nodes, PVT corner sensitivity, standard FoM).
 
 ---
 

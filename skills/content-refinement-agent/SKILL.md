@@ -207,9 +207,9 @@ paper's chosen evaluator. We ship a faithful rubric in the references
 directory; the host agent's LLM does the actual reviewing.
 
 **Devil's Advocate reviewer:** One simulated reviewer must be designated the DA
-following `references/da-reviewer.md`. The DA challenges core claims from first
+following `references/da-reviewer.md` (or `references/da-reviewer-ieee.md` for IEEE Transactions and engineering manuscripts). The DA challenges core claims from first
 principles (causal overclaiming, ablation coverage, baseline fairness,
-generalization claims, novelty inflation) rather than surface polish. If the DA
+generalization claims, novelty inflation, or IEEE-specific challenges like idealized CSI and mismatched semiconductor process nodes) rather than surface polish. If the DA
 issues a CRITICAL finding that remains unaddressed after all reviewers weigh in,
 that finding blocks the "refinement accepted" decision regardless of rubric scores.
 Log DA CRITICAL findings in worklog.json: `{da_critical: true, finding: "..."}`.
@@ -412,6 +412,7 @@ These rules prevent reward hacking and keep the refinement loop honest.
 - `references/writing-quality-check.md` — 5-category anti-AI-prose checklist (pointer to shared)
 - `references/ai-failure-modes.md` — 7-mode integrity gate run before first iteration (pointer to shared)
 - `references/da-reviewer.md` — Devil's Advocate reviewer protocol and concession rules
+- `references/da-reviewer-ieee.md` — Specialized IEEE Devil's Advocate protocol for wireless 6G and IC design
 - `references/claim-evidence-map.md` — **NEW** the three claim statuses and how the revision agenda consumes them
 - `references/reverse-outline.md` — **NEW** what the paragraph flags mean and how to read a reverse outline
 - `scripts/score_delta.py` — accept/revert/halt decision from two score JSONs; emits decision bands + target-met halt (exit 5)

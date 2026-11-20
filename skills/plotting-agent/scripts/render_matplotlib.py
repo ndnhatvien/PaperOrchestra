@@ -60,6 +60,7 @@ plt.rcParams.update({
 })
 
 PALETTE = ["#2060cc", "#cc3030", "#208040", "#cc7020", "#8040cc", "#b08020", "#666666"]
+MARKERS = ["o", "s", "^", "D", "v", "p", "x"]
 
 ASPECT_TO_SIZE = {
     "1:1":  (3.4, 3.4),
@@ -177,6 +178,72 @@ def render_heatmap(ax, spec):
     plt.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
 
 
+def render_semilogy(ax, spec):
+    """Render semi-logarithmic curves for BER/SER vs SNR (standard in 6G/Wireless)."""
+    for i, s in enumerate(spec["series"]):
+        marker = MARKERS[i % len(MARKERS)]
+        ax.semilogy(s["x"], s["y"], color=PALETTE[i % len(PALETTE)],
+                    marker=marker, markersize=4, label=s.get("name"))
+    if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
+    if spec.get("ylabel"): ax.set_ylabel(spec["ylabel"])
+    else: ax.set_ylabel("Bit Error Rate (BER)")
+    if any("name" in s for s in spec["series"]):
+        ax.legend(loc=spec.get("legend_loc", "best"))
+    ax.grid(True, which="both", linestyle="--", linewidth=0.5, alpha=0.3)
+
+
+def render_cdf(ax, spec):
+    """Render Cumulative Distribution Function (CDF) curves."""
+    for i, s in enumerate(spec["series"]):
+        x_vals = np.sort(np.array(s.get("x") or s.get("y")))
+        y_vals = np.array(s["y"]) if "x" in s else np.linspace(0, 1, len(x_vals))
+        ax.plot(x_vals, y_vals, color=PALETTE[i % len(PALETTE)],
+                linewidth=1.4, label=s.get("name"))
+    ax.set_ylim(-0.02, 1.02)
+    if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
+    ax.set_ylabel(spec.get("ylabel", r"$\mathrm{Pr}(X \le x)$"))
+    if any("name" in s for s in spec["series"]):
+        ax.legend(loc=spec.get("legend_loc", "best"))
+    ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
+
+
+def render_pareto(ax, spec):
+    """Render Pareto frontier trade-off scatter and convex hull curve (PPA / Energy-Throughput)."""
+    for i, s in enumerate(spec["series"]):
+        x = np.array(s["x"])
+        y = np.array(s["y"])
+        c = PALETTE[i % len(PALETTE)]
+        ax.scatter(x, y, color=c, s=30, alpha=0.85, label=s.get("name"))
+        if s.get("is_pareto", False) or len(spec["series"]) == 1:
+            sort_idx = np.argsort(x)
+            ax.plot(x[sort_idx], y[sort_idx], color=c, linestyle="--", linewidth=1.2)
+    if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
+    if spec.get("ylabel"): ax.set_ylabel(spec["ylabel"])
+    if any("name" in s for s in spec["series"]):
+        ax.legend(loc=spec.get("legend_loc", "best"))
+    ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
+
+
+def render_shmoo(ax, spec):
+    """Render Shmoo Plot (V_DD vs Frequency Pass/Fail grid in IC Design)."""
+    # spec['matrix'] with values: 1 = Pass, 0 = Fail
+    matrix = np.array(spec["matrix"])
+    cmap = matplotlib.colors.ListedColormap(["#cc3030", "#208040"])
+    bounds = [-0.5, 0.5, 1.5]
+    norm = matplotlib.colors.BoundaryNorm(bounds, cmap.N)
+    im = ax.imshow(matrix, cmap=cmap, norm=norm, aspect="auto", origin="lower")
+    if spec.get("x_labels"):
+        ax.set_xticks(range(len(spec["x_labels"])))
+        ax.set_xticklabels(spec["x_labels"])
+    if spec.get("y_labels"):
+        ax.set_yticks(range(len(spec["y_labels"])))
+        ax.set_yticklabels(spec["y_labels"])
+    if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
+    if spec.get("ylabel"): ax.set_ylabel(spec["ylabel"])
+    cbar = plt.colorbar(im, ax=ax, ticks=[0, 1], fraction=0.04, pad=0.02)
+    cbar.ax.set_yticklabels(["Fail", "Pass"])
+
+
 RENDERERS = {
     "line":         render_line,
     "bar":          render_bar,
@@ -185,6 +252,10 @@ RENDERERS = {
     "radar":        render_radar,
     "scatter":      render_scatter,
     "heatmap":      render_heatmap,
+    "semilogy":     render_semilogy,
+    "cdf":          render_cdf,
+    "pareto":       render_pareto,
+    "shmoo":        render_shmoo,
 }
 
 

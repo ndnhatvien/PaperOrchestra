@@ -190,6 +190,44 @@ fig.savefig(out_path)
 plt.close()
 ```
 
+### Semi-logarithmic plot (BER / SER vs SNR for Wireless & 6G)
+
+```python
+fig, ax = plt.subplots(figsize=fig_size_for('4:3'))
+snr = np.array([0, 5, 10, 15, 20, 25])
+ber_siso = np.array([1.2e-1, 4.5e-2, 1.2e-2, 2.5e-3, 4.0e-4, 5.0e-5])
+ber_ris = np.array([8.0e-2, 1.5e-2, 1.0e-3, 4.2e-5, 8.0e-7, 1.0e-8])
+
+ax.semilogy(snr, ber_siso, color=BLUE, marker='o', markersize=4, label='Baseline SISO')
+ax.semilogy(snr, ber_ris, color=RED, marker='s', markersize=4, label='Proposed 2-bit RIS')
+ax.set_xlabel('Transmit SNR [dB]')
+ax.set_ylabel('Bit Error Rate (BER)')
+ax.set_ylim(1e-8, 1.0)
+ax.grid(True, which='both', linestyle='--', linewidth=0.5, alpha=0.3)
+ax.legend(loc='lower left')
+plt.savefig('fig_ber_curve.png')
+plt.close()
+```
+
+### Pareto Frontier (Energy Efficiency vs Throughput / PPA)
+
+```python
+fig, ax = plt.subplots(figsize=fig_size_for('3:2'))
+# Baselines
+ax.scatter([1.6, 2.1, 2.3], [13.7, 24.1, 28.8], color=GRAY, s=35, label='Prior Arts')
+# Proposed design points & Pareto curve
+thru = np.array([1.4, 2.5, 3.8])
+eff = np.array([69.2, 54.8, 42.1])
+ax.scatter(thru, eff, color=RED, s=45, marker='*', label='This Work')
+ax.plot(thru, eff, color=RED, linestyle='--', linewidth=1.2, label='Pareto Frontier')
+ax.set_xlabel('Peak Throughput [TOPS]')
+ax.set_ylabel('Energy Efficiency [TOPS/W]')
+ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.3)
+ax.legend(loc='upper right')
+plt.savefig('fig_pareto_ppa.png')
+plt.close()
+```
+
 ## Aspect ratio helper
 
 ```python
