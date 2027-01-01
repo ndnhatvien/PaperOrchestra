@@ -19,10 +19,23 @@ jobs:
           cache-dependency-path: requirements.lock
       - run: python -m pip install -r requirements.lock
       - run: python -m pip check
-      - run: python -m compileall -q skills
+      - run: python -m compileall -q skills benchmarks tests
       - run: python tests/run_tests.py
-      - run: python benchmarks/integrity_benchmark.py --root .
+      - run: mkdir -p artifacts
+      - name: Integrity benchmark
+        run: python benchmarks/integrity_benchmark.py --root . --out artifacts/integrity.json
+      - name: Runtime benchmark
+        run: python benchmarks/runtime_benchmark.py --root . --out artifacts/runtime.json
+      - name: Quality benchmark protocol validation
+        run: python benchmarks/quality_benchmark.py --root . --out artifacts/quality-protocol.json
       - name: Install TeX
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended latexmk
       - name: Real LaTeX smoke
         run: python tests/latex_smoke.py
+      - name: Upload benchmark reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paperorchestra-benchmarks-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
