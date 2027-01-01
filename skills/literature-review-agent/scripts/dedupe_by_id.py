@@ -6,7 +6,7 @@ unique paperId, with DOI / ArXiv / normalized-title fallbacks.
 Implements the paper's Rule 4 (App. D.3): "gathered citations are
 deduplicated using unique paper ID keys".
 
-Also computes `min_cite_paper_count = floor(0.9 * len(papers))` for the
+Also computes `min_cite_paper_count = ceil(0.9 * len(papers))` for the
 ≥90% citation integration rule.
 
 Usage:
@@ -74,7 +74,7 @@ def main() -> int:
 
     deduped = list(by_key.values())
     n = len(deduped)
-    min_cite = math.floor(0.9 * n)
+    min_cite = math.ceil(0.9 * n)
 
     out = {
         "papers": deduped,

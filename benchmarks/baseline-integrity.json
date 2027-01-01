@@ -1,0 +1,97 @@
+{
+  "root": "PaperOrchestra-audit",
+  "passed": 2,
+  "total": 18,
+  "cases": [
+    {
+      "case": "unit_collision",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "cited_self_claim",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "engineering_power",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "valid_matching_metric",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "case": "rounding_one_record",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "commented_citations",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "foreign_citation",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "valid_coverage",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "case": "partial_schema_fix",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "target_not_fmax",
+      "passed": false,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Max Clock Frequency | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Equivalent Gate Count | 42 | gates | -- |\n| Dynamic Power | 2.000 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "cell_count_not_gate_count",
+      "passed": false,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Max Clock Frequency | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Equivalent Gate Count | 42 | gates | -- |\n| Dynamic Power | 2.000 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "scientific_power_units",
+      "passed": false,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Max Clock Frequency | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Equivalent Gate Count | 42 | gates | -- |\n| Dynamic Power | 2.000 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "missing_score_axes",
+      "passed": false,
+      "observed": "5"
+    },
+    {
+      "case": "typed_critical_resolution",
+      "passed": false,
+      "observed": "0"
+    },
+    {
+      "case": "cdf_render",
+      "passed": false,
+      "observed": "1"
+    },
+    {
+      "case": "stale_figure",
+      "passed": false,
+      "observed": "b'OLD'"
+    },
+    {
+      "case": "symlink_scope",
+      "passed": false,
+      "observed": "['/tmp/tmpw0qjrbrd/project/README.md']"
+    },
+    {
+      "case": "uncertain_date",
+      "passed": false,
+      "observed": "0"
+    }
+  ]
+}

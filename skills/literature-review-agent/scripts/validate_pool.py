@@ -42,50 +42,42 @@ def validate_and_fix(pool: dict, fix: bool) -> tuple[list[str], list[str], int]:
     warnings: list[str] = []
     n_fixed = 0
 
-    # Top-level structure
-    for field in REQUIRED_TOP_FIELDS:
-        if field not in pool:
-            warnings.append(f"top-level field '{field}' missing — was dedupe_by_id.py run?")
-
-    papers = pool.get("papers", [])
-    if not papers:
-        errors.append("pool['papers'] is empty or missing")
-        return errors, warnings, n_fixed
-
+    import math
+    if not isinstance(pool, dict):
+        return ["pool must be an object"], [], 0
+    papers = pool.get("papers")
+    if not isinstance(papers, list) or not papers:
+        return ["papers must be a nonempty list"], [], 0
+    expected = math.ceil(.9 * len(papers))
+    if type(pool.get("min_cite_paper_count")) is not int or pool["min_cite_paper_count"] != expected:
+        if fix:
+            pool["min_cite_paper_count"] = expected
+            n_fixed += 1
+        else:
+            errors.append("invalid min_cite_paper_count")
     for i, paper in enumerate(papers):
-        label = paper.get("title") or f"paper #{i}"
-
-        # --- Authors format check ---
+        label = f"paper #{i}"
+        if not isinstance(paper, dict):
+            errors.append(f"{label}: must be an object")
+            continue
+        if not isinstance(paper.get("title"), str) or not paper["title"].strip():
+            errors.append(f"{label}: missing required title")
+        if type(paper.get("year")) is not int or not 1000 <= paper["year"] <= 9999:
+            errors.append(f"{label}: invalid year")
         authors = paper.get("authors")
-        if authors is not None:
-            if not isinstance(authors, list):
-                errors.append(f"[{label}] 'authors' must be a list, got {type(authors).__name__}")
-            elif authors:
-                if isinstance(authors[0], str):
-                    if fix:
-                        paper["authors"] = [{"name": a} for a in authors]
-                        n_fixed += 1
-                    else:
-                        errors.append(
-                            f"[{label}] authors are plain strings "
-                            f"(e.g. \"{authors[0]}\") — run with --fix to auto-convert"
-                        )
-                elif not isinstance(authors[0], dict):
-                    errors.append(
-                        f"[{label}] authors[0] is {type(authors[0]).__name__}, "
-                        f"expected dict with 'name' key"
-                    )
-
-        # --- Required fields ---
-        for field in REQUIRED_PAPER_FIELDS:
+        if isinstance(authors, list) and authors and all(isinstance(a, str) and a.strip() for a in authors) and fix:
+            paper["authors"] = authors = [{"name": a} for a in authors]
+            n_fixed += 1
+        if not isinstance(authors, list) or not authors or any(
+            not isinstance(a, dict) or not isinstance(a.get("name"), str) or not a["name"].strip()
+            for a in authors
+        ):
+            errors.append(f"{label}: invalid authors")
+        if not any(paper.get(k) for k in ("paperId", "doi")) and not (paper.get("externalIds") or {}):
+            warnings.append(f"{label}: no stable external identifier; verify manually")
+        for field in ("abstract", "venue"):
             if not paper.get(field):
-                errors.append(f"[{label}] missing required field '{field}'")
-
-        # --- Recommended fields ---
-        for field in RECOMMENDED_PAPER_FIELDS:
-            if not paper.get(field):
-                warnings.append(f"[{label}] missing recommended field '{field}'")
-
+                warnings.append(f"{label}: missing {field}")
     return errors, warnings, n_fixed
 
 
@@ -94,14 +86,27 @@ def main() -> int:
     p.add_argument("--pool", required=True, help="citation_pool.json path")
     p.add_argument("--fix", action="store_true",
                    help="Auto-fix recoverable errors (authors format) and write back")
+    p.add_argument("--final", action="store_true", help="Require strong cross-index or explicit human primary-source verification")
     p.add_argument("--quiet", action="store_true",
                    help="Suppress warnings, only show errors")
     args = p.parse_args()
 
-    with open(args.pool) as f:
-        pool = json.load(f)
+    try:
+        with open(args.pool, encoding="utf-8") as f:
+            pool = json.load(f)
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     errors, warnings, n_fixed = validate_and_fix(pool, fix=args.fix)
+    if args.final and not errors:
+        for paper in pool["papers"]:
+            cv = paper.get("cross_verification")
+            strong = isinstance(cv, dict) and cv.get("confidence") == "high"
+            if not strong:
+                review = paper.get("primary_source_review")
+                if not isinstance(review, dict) or review.get("verified") is not True or not all(isinstance(review.get(k), str) and review[k].strip() for k in ("source", "reviewer", "locator")):
+                    errors.append(f"unverified citation: {paper.get('title')}")
 
     if not args.quiet:
         for w in warnings:
@@ -111,7 +116,7 @@ def main() -> int:
     for e in errors:
         print(f"ERROR: {e}", file=sys.stderr)
 
-    if had_errors and not args.fix:
+    if had_errors:
         print(
             "\nTip: re-run with --fix to auto-correct recoverable issues (authors format).",
             file=sys.stderr,
@@ -129,7 +134,7 @@ def main() -> int:
     elif n_fixed > 0 and not errors:
         print(f"OK: {n} papers validated after auto-fix")
 
-    return 0 if (not errors or (args.fix and n_fixed > 0 and not [e for e in errors if "missing required" in e])) else 1
+    return 0 if not errors else 1
 
 
 if __name__ == "__main__":

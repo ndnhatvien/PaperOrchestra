@@ -66,7 +66,7 @@ CONCESSION_MIN_REBUTTAL = 4  # rebuttal_score >= this to allow a concession
 def analyze(rounds: list) -> dict:
     violations = []
     valid_concessions = []
-    standing_criticals = []
+    standing_by_id = {}
     last_conceded_round = None  # round index of the previous *valid* concession
 
     for r in rounds:
@@ -103,13 +103,14 @@ def analyze(rounds: list) -> dict:
 
             # A critical is "standing" unless resolved OR validly conceded.
             if sev == "critical" and not resolved and not concession_valid:
-                standing_criticals.append({
-                    "round": rnum, "id": fid, "attack": fnd.get("attack", ""),
-                })
+                standing_by_id[fid] = {"round": rnum, "id": fid, "attack": fnd.get("attack", "")}
+            elif resolved or concession_valid:
+                standing_by_id.pop(fid, None)
 
         if conceded_this_round:
             last_conceded_round = rnum
 
+    standing_criticals = list(standing_by_id.values())
     block = bool(standing_criticals)
     if block:
         action = "REVERT"
@@ -142,23 +143,29 @@ def main() -> int:
         print(f"ERROR: cannot read concession log: {e}", file=sys.stderr)
         return 3
 
-    rounds = log.get("rounds")
+    rounds = log.get("rounds") if isinstance(log, dict) else None
     if not isinstance(rounds, list) or not rounds:
         print("ERROR: log['rounds'] must be a non-empty list", file=sys.stderr)
         return 3
 
-    # Light schema validation — fail loudly rather than silently mis-classify.
+    previous_round = None
     for r in rounds:
-        for fnd in r.get("findings", []):
-            sev = fnd.get("severity", "minor")
-            if sev not in VALID_SEVERITY:
-                print(f"ERROR: finding {fnd.get('id','?')} has invalid severity "
-                      f"'{sev}' (expected one of {sorted(VALID_SEVERITY)})", file=sys.stderr)
+        if not isinstance(r, dict) or type(r.get("round")) is not int or r["round"] < 1 or (previous_round is not None and r["round"] <= previous_round) or not isinstance(r.get("findings"), list):
+            print("ERROR: rounds must have increasing integer IDs and findings arrays", file=sys.stderr)
+            return 3
+        previous_round = r["round"]
+        ids = set()
+        for fnd in r["findings"]:
+            if not isinstance(fnd, dict) or not isinstance(fnd.get("id"), str) or not fnd["id"] or fnd["id"] in ids:
+                print("ERROR: invalid or duplicate finding ID", file=sys.stderr)
+                return 3
+            ids.add(fnd["id"])
+            if fnd.get("severity") not in VALID_SEVERITY or any(type(fnd.get(k)) is not bool for k in ("resolved", "conceded")):
+                print("ERROR: severity and boolean resolved/conceded required", file=sys.stderr)
                 return 3
             score = fnd.get("rebuttal_score")
-            if score is not None and not (1 <= score <= 5):
-                print(f"ERROR: finding {fnd.get('id','?')} rebuttal_score={score} "
-                      f"out of range 1-5", file=sys.stderr)
+            if score is not None and (type(score) is not int or not 1 <= score <= 5):
+                print("ERROR: rebuttal_score must be integer 1-5", file=sys.stderr)
                 return 3
 
     report = analyze(rounds)

@@ -181,6 +181,8 @@ def render_heatmap(ax, spec):
 def render_semilogy(ax, spec):
     """Render semi-logarithmic curves for BER/SER vs SNR (standard in 6G/Wireless)."""
     for i, s in enumerate(spec["series"]):
+        if any(not np.isfinite(v) or v <= 0 for v in s["y"]):
+            raise ValueError("log axes require positive finite y; use a documented measurement bound for zeros")
         marker = MARKERS[i % len(MARKERS)]
         ax.semilogy(s["x"], s["y"], color=PALETTE[i % len(PALETTE)],
                     marker=marker, markersize=4, label=s.get("name"))
@@ -193,34 +195,61 @@ def render_semilogy(ax, spec):
 
 
 def render_cdf(ax, spec):
-    """Render Cumulative Distribution Function (CDF) curves."""
-    for i, s in enumerate(spec["series"]):
-        x_vals = np.sort(np.array(s.get("x") or s.get("y")))
-        y_vals = np.array(s["y"]) if "x" in s else np.linspace(0, 1, len(x_vals))
-        ax.plot(x_vals, y_vals, color=PALETTE[i % len(PALETTE)],
-                linewidth=1.4, label=s.get("name"))
+    """Plot supplied CDF pairs without misaligning x/y, or compute an ECDF."""
+    for i, series in enumerate(spec["series"]):
+        if "x" in series:
+            x, y = np.asarray(series["x"], dtype=float), np.asarray(series["y"], dtype=float)
+            if x.ndim != 1 or y.ndim != 1 or x.size != y.size or not x.size:
+                raise ValueError("CDF requires nonempty paired vectors")
+            order = np.argsort(x, kind="stable")
+            x, y = x[order], y[order]
+            if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)) or np.any(np.diff(y) < 0) or np.any((y < 0) | (y > 1)):
+                raise ValueError("CDF values must be finite, monotonic, and in [0,1]")
+        else:
+            x = np.sort(np.asarray(series["y"], dtype=float))
+            if x.ndim != 1 or not x.size or not np.all(np.isfinite(x)):
+                raise ValueError("ECDF needs nonempty finite samples")
+            y = np.arange(1, x.size + 1) / x.size
+        ax.step(x, y, where="post", color=PALETTE[i % len(PALETTE)],
+                linewidth=1.4, label=series.get("name"))
     ax.set_ylim(-0.02, 1.02)
     if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
-    ax.set_ylabel(spec.get("ylabel", r"$\mathrm{Pr}(X \le x)$"))
+    ax.set_ylabel(spec.get("ylabel", r"$\mathrm{Pr}(X \leq x)$"))
     if any("name" in s for s in spec["series"]):
         ax.legend(loc=spec.get("legend_loc", "best"))
     ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
 
 
+def pareto_mask(x, y, x_goal, y_goal):
+    """Return globally non-dominated points; goal directions are explicit."""
+    if x_goal not in ("min", "max") or y_goal not in ("min", "max"):
+        raise ValueError("set x_goal and y_goal to min or max")
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if x.ndim != 1 or y.ndim != 1 or x.size != y.size or not x.size or not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("Pareto requires paired finite vectors")
+    points = np.column_stack((x * (1 if x_goal == "max" else -1),
+                              y * (1 if y_goal == "max" else -1)))
+    return np.array([not np.any(np.all(points >= p, axis=1) & np.any(points > p, axis=1))
+                     for p in points])
+
+
 def render_pareto(ax, spec):
-    """Render Pareto frontier trade-off scatter and convex hull curve (PPA / Energy-Throughput)."""
-    for i, s in enumerate(spec["series"]):
-        x = np.array(s["x"])
-        y = np.array(s["y"])
-        c = PALETTE[i % len(PALETTE)]
-        ax.scatter(x, y, color=c, s=30, alpha=0.85, label=s.get("name"))
-        if s.get("is_pareto", False) or len(spec["series"]) == 1:
-            sort_idx = np.argsort(x)
-            ax.plot(x[sort_idx], y[sort_idx], color=c, linestyle="--", linewidth=1.2)
+    """Compare all series and connect only globally non-dominated samples."""
+    all_x, all_y = [], []
+    for i, series in enumerate(spec["series"]):
+        x, y = np.asarray(series["x"], dtype=float), np.asarray(series["y"], dtype=float)
+        if x.ndim != 1 or y.ndim != 1 or x.size != y.size or not x.size:
+            raise ValueError("Pareto requires paired vectors")
+        all_x.extend(x)
+        all_y.extend(y)
+        ax.scatter(x, y, color=PALETTE[i % len(PALETTE)], s=30, alpha=0.85, label=series.get("name"))
+    mask = pareto_mask(all_x, all_y, spec.get("x_goal"), spec.get("y_goal"))
+    x, y = np.asarray(all_x)[mask], np.asarray(all_y)[mask]
+    order = np.argsort(x, kind="stable")
+    ax.plot(x[order], y[order], "k--", linewidth=1.0, label="Non-dominated samples")
     if spec.get("xlabel"): ax.set_xlabel(spec["xlabel"])
     if spec.get("ylabel"): ax.set_ylabel(spec["ylabel"])
-    if any("name" in s for s in spec["series"]):
-        ax.legend(loc=spec.get("legend_loc", "best"))
+    ax.legend(loc=spec.get("legend_loc", "best"))
     ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
 
 
@@ -228,6 +257,8 @@ def render_shmoo(ax, spec):
     """Render Shmoo Plot (V_DD vs Frequency Pass/Fail grid in IC Design)."""
     # spec['matrix'] with values: 1 = Pass, 0 = Fail
     matrix = np.array(spec["matrix"])
+    if matrix.ndim != 2 or not matrix.size or not np.all(np.isin(matrix, [0, 1])):
+        raise ValueError("Shmoo cells must be explicitly measured pass/fail (0/1)")
     cmap = matplotlib.colors.ListedColormap(["#cc3030", "#208040"])
     bounds = [-0.5, 0.5, 1.5]
     norm = matplotlib.colors.BoundaryNorm(bounds, cmap.N)

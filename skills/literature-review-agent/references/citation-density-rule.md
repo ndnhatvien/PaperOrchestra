@@ -29,7 +29,7 @@ python scripts/citation_coverage.py \
 The script:
 
 1. Reads `citation_pool.json` and counts `papers[]` (= N).
-2. Computes `min_required = floor(0.90 * N)`.
+2. Computes `min_required = ceil(0.90 * N)`.
 3. Greps `intro_relwork.tex` for all `\cite{KEY}`, `\citep{KEY}`, `\citet{KEY}`,
    `\autocite{KEY}`, `\citeauthor{KEY}`, etc.
 4. Counts the **unique** keys actually cited.

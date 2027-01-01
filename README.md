@@ -3,7 +3,7 @@
 A pluggable skill pack that lets **any coding agent** in Claude Code, Cursor,
 Antigravity, Cline, Aider, OpenCode, etc. which can run the
 [**PaperOrchestra**](https://arxiv.org/pdf/2604.05018) multi-agent pipeline for
-turning unstructured research materials into a submission-ready LaTeX paper.
+turning approved research materials into a reviewable LaTeX manuscript.
 
 > Song, Y., Song, Y., Pfister, T., Yoon, J.
 > *PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing.*
@@ -16,6 +16,29 @@ turning unstructured research materials into a submission-ready LaTeX paper.
   <br/>
   <em>Click to read the paper on arXiv</em>
 </p>
+
+## V2.0 — research integrity and engineering review
+
+Start with [the compact orchestrator](skills/paper-orchestra/SKILL.md). V2 preserves the original five-agent design and verbatim prompt references, adds explicit Fast/Standard/Expert workflows, and loads detailed material only when needed.
+
+- **Evidence first:** claim reports with source context, human-reviewed evidence ledger, strict final gate, citation identity/coverage checks, typed reviewer scores and critical-findings guard.
+- **Engineering:** unit-aware EDA parser, target-clock vs Fmax distinction, valid ECDF/Pareto and engineering domain review for IC/VLSI and 6G. Math lint is structural, not a proof verifier.
+- **Privacy:** aggregator scans only explicitly scoped roots; exact file approval, local best-effort redaction and human review before model use. No secrets are saved by setup. External services are optional and require authorization for sensitive materials.
+- **Reliability:** fresh isolated compilation staging, strict unresolved-citation checking, SHA-256 stage checkpoints, version-pinned dependency snapshot and CI.
+- **Optional specialist handoff:** use installed scientific-skills reviewers/drawing skills only with user permission.
+
+```bash
+python -m pip install -r requirements.lock
+bash setup.sh --target ~/.codex/skills
+python tests/run_tests.py
+python benchmarks/integrity_benchmark.py --root .
+```
+
+`requirements.lock` is the observed Python 3.12/Linux version resolution, not a hash-locked multi-platform package index. Use a virtual environment. Verify install on the target platform.
+
+For finalization, compile with `python skills/paper-orchestra/scripts/compile_paper.py --workspace workspace`, review the actual manuscript/evidence with the researcher, and run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json`. A passing gate validates structure and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [evidence ledger](skills/paper-orchestra/references/evidence-ledger.md) and [benchmark results and protocol](benchmarks/README.md).
+
+The remaining README describes the original architecture and optional integrations. **V2 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
 
 ## Why this exists
 
@@ -145,7 +168,7 @@ The trigger phrases are listed in the `description` field of
 
 | Flag | Default | Description |
 |---|---|---|
-| `--search-roots` | cwd, `~` | Directories to scan for agent caches |
+| `--search-roots` | cwd only | Directories to scan for agent caches |
 | `--agents` | all | Subset: `claude,cursor,antigravity,openclaw` |
 | `--workspace` | `./workspace` | PaperOrchestra workspace root |
 | `--depth` | 4 | Max scan depth (prevents runaway traversal) |
@@ -199,7 +222,7 @@ python skills/agent-research-aggregator/scripts/discover_logs.py \
 ```bash
 # Phase 1 — discovery
 python skills/agent-research-aggregator/scripts/discover_logs.py \
-    --search-roots . ~ --out workspace/ara/discovered_logs.json
+    --search-roots . --out workspace/ara/discovered_logs.json
 
 # Phase 2 — LLM extraction (your agent handles this; validate afterward)
 python skills/agent-research-aggregator/scripts/extract_experiments.py \
@@ -232,7 +255,7 @@ rules).
 ```bash
 git clone <this repo> ~/paper-orchestra
 cd ~/paper-orchestra
-pip install -r requirements.txt   # deterministic helpers only
+pip install -r requirements.lock   # Python 3.12/Linux observed resolution
 ```
 
 Then symlink the skills you want into your host's skill directory:

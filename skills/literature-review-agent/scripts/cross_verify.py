@@ -50,16 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crossref_client  # noqa: E402
 import openalex_client  # noqa: E402
 
-try:
-    import Levenshtein  # noqa: E402
-
-    def _ratio(a: str, b: str) -> int:
-        return int(round(Levenshtein.ratio(a, b) * 100))
-except ImportError:  # graceful fallback — stdlib only
-    from difflib import SequenceMatcher
-
-    def _ratio(a: str, b: str) -> int:
-        return int(round(SequenceMatcher(None, a, b).ratio() * 100))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from title_similarity import ratio as _ratio
 
 
 def _normalize(s: str) -> str:
@@ -152,11 +145,11 @@ def check_index(module, paper: dict, threshold: int, strong_threshold: int, limi
 
     tr = result.get("title_ratio", 0)
     found = tr > threshold or via == "doi"
-    strong = tr >= strong_threshold or via == "doi"
+    strong = tr >= strong_threshold
     ext_doi = _bare_doi(result.get("doi"))
     doi_state = "n/a"
     if doi and ext_doi:
-        doi_state = "agree" if doi == ext_doi else "conflict"
+        doi_state = "agree" if doi == ext_doi and (via != "doi" or strong) else "conflict"
     return {
         "available": True,
         "found": bool(found),
@@ -174,7 +167,7 @@ def classify(paper: dict, per_index: dict, year_tolerance: int) -> dict:
     found_in = [name for name, r in per_index.items() if r.get("found")]
     # Only confident same-paper matches can trigger a metadata-conflict downgrade.
     doi_conflict = any(
-        r.get("doi_state") == "conflict" and r.get("strong") for r in per_index.values()
+        r.get("doi_state") == "conflict" and (r.get("strong") or r.get("via") == "doi") for r in per_index.values()
     )
 
     year = paper.get("year")
@@ -195,6 +188,9 @@ def classify(paper: dict, per_index: dict, year_tolerance: int) -> dict:
     elif year_conflict:
         confidence = "medium"
         notes.append("corroborated, but publication year disagrees beyond tolerance")
+    elif not any(r.get("strong") for r in per_index.values()):
+        confidence = "medium"
+        notes.append("Weak title match only; manually verify identity")
     else:
         confidence = "high"
 

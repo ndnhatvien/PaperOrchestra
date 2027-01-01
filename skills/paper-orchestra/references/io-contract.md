@@ -167,7 +167,7 @@ citation, with full Semantic Scholar metadata. Schema:
     }
   ],
   "cutoff_date": "2024-11-01",
-  "min_cite_paper_count": 27                    // 90% of len(papers), rounded down
+  "min_cite_paper_count": 27                    // 90% of len(papers), rounded up
 }
 ```
 
