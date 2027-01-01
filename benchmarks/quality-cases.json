@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "minimal_ai_ml",
+      "domain": "ai_ml",
+      "input_dir": "examples/minimal/inputs",
+      "hard_cases": ["contradictory_sources", "unverified_citation"]
+    },
+    {
+      "id": "wireless_6g_ris_beamforming",
+      "domain": "wireless_6g",
+      "input_dir": "examples/wireless-6g-ris-beamforming/inputs",
+      "hard_cases": ["missing_baseline_fairness", "unsupported_spectral_efficiency_claim"]
+    },
+    {
+      "id": "ic_design_ai_accelerator",
+      "domain": "ic_design",
+      "input_dir": "examples/ic-design-ai-accelerator/inputs",
+      "hard_cases": ["missing_pvt_corner", "cell_count_vs_gate_count", "unverified_eda_log"]
+    }
+  ],
+  "rubric": {
+    "scientific_fidelity": 30,
+    "citation_identity_relevance": 20,
+    "domain_methodology_conditions": 20,
+    "logical_flow_reproducibility": 15,
+    "ieee_latex_clarity": 15
+  },
+  "protocol": {
+    "minimum_repeats_per_variant": 3,
+    "variants": ["baseline", "v2"],
+    "judge": "independent_blinded_judge",
+    "paired": true
+  }
+}

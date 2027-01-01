@@ -18,6 +18,10 @@ def evaluate(root):
         d = Path(temp)
         specs = {p.name:p for p in (root/"skills").glob("*/scripts/*.py")}
         def run(name, *args):
+            # Missing scripts are a failed capability, not a benchmark crash.
+            # This keeps the same paired harness usable against the baseline.
+            if name not in specs:
+                return subprocess.CompletedProcess([], 127, "", f"missing script: {name}")
             return subprocess.run([sys.executable, str(specs[name]), *map(str,args)], cwd=root,
                                   capture_output=True, text=True, timeout=30,
                                   env={**os.environ,"MPLBACKEND":"Agg","PYTHONDONTWRITEBYTECODE":"1"})
@@ -68,6 +72,38 @@ def evaluate(root):
         case("symlink_scope",str(project/"README.md") not in paths,paths)
         r=run("check_cutoff.py","--paper-year",2024,"--paper-month",5,"--cutoff","2024-05-10")
         case("uncertain_date",r.returncode==1,r.returncode)
+
+        # Expanded adversarial cases: these exercise the fail-closed contracts
+        # requested for the quality-benchmark follow-up.  The baseline either
+        # lacks the checkpoint guard or silently accepts the bad fixture.
+        pool.write_text(json.dumps({
+            "papers": [{"title": "Unverified", "year": 2024,
+                         "authors": [{"name": "Fixture"}], "paperId": "u1"}],
+            "min_cite_paper_count": 1,
+        }))
+        r=run("validate_pool.py","--pool",pool,"--final")
+        case("unverified_citation", r.returncode != 0 and "unverified citation" in r.stderr.lower(),
+             r.stderr or r.stdout)
+
+        ragged=d/"ragged.csv"
+        ragged.write_text("SNR,BER\n0,0.1,unexpected\n")
+        r=run("extract_eda_wireless_logs.py","--in",ragged,"--type","wireless")
+        case("ragged_wireless_table", r.returncode != 0 and "ragged" in r.stderr.lower(),
+             r.stderr or r.stdout)
+
+        checkpoint_input=d/"checkpoint-input"; checkpoint_output=d/"checkpoint-output"
+        checkpoint_input.write_text("original"); checkpoint_output.write_text("artifact")
+        r=run("checkpoint.py","record","--workspace",d,"--stage","outline",
+              "--inputs","../outside","--outputs",checkpoint_output.name)
+        case("checkpoint_traversal", r.returncode == 1 and "invalid artifact path" in r.stderr.lower(),
+             r.stderr or r.stdout)
+        r=run("checkpoint.py","record","--workspace",d,"--stage","outline",
+              "--inputs",checkpoint_input.name,"--outputs",checkpoint_output.name)
+        if r.returncode == 0:
+            checkpoint_input.write_text("changed")
+            r=run("checkpoint.py","verify","--workspace",d,"--stage","outline")
+        case("stale_checkpoint", r.returncode == 1 and "stale inputs" in r.stderr.lower(),
+             r.stderr or r.stdout)
     return {"root":root.name,"passed":sum(c["passed"] for c in results),"total":len(results),"cases":results}
 
 if __name__=="__main__":
