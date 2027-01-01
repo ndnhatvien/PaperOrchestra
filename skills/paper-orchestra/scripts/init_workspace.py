@@ -74,6 +74,9 @@ WORKSPACE_DIRS = [
     "drafts",
     "refinement",
     "final",
+    "evidence",       # explicitly approved primary-source copies
+    "run-state",      # chained receipt files
+    "visual-qa",      # PDF-revision-scoped rendered previews
     "cache",          # S2 verification cache (s2_cache.json written here)
 ]
 

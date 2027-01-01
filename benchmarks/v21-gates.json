@@ -1,0 +1,54 @@
+{
+  "scope": "paired synthetic gate behavior, not LLM quality or author approval",
+  "pdf_mode": "reportlab_fixture",
+  "cases": [
+    {
+      "case": "valid_fixture",
+      "expected_exit": 0,
+      "candidate_exit": 0,
+      "baseline_exit": 0
+    },
+    {
+      "case": "wrong_source_pdf_page",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "omitted_citation_occurrence",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "missing_visual_page",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "failed_visual_check",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "modified_page_image",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "stale_ancestor",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 0
+    },
+    {
+      "case": "stale_manuscript",
+      "expected_exit": 1,
+      "candidate_exit": 1,
+      "baseline_exit": 1
+    }
+  ]
+}

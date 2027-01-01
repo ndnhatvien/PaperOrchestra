@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.1.0] — dependency-aware recovery, primary evidence and PDF QA
+
+- Added chained, local stage receipts with explicit optional plotting and stale-descendant detection; preserved legacy checkpoint helpers.
+- Added exact occurrence-level citation and numeric-claim source anchors, PDF page/text line verification, and independent human source attestation.
+- Added real Poppler page render manifests, rerender verification, and a human checklist over every page. Final gate requires both new reviews plus V2 claim ledger and current stage receipts.
+- Strict compilation receipts now distinguish draft mode and bind staged TeX styles. Extended offline negative controls and CI smoke with TeX and Poppler; no new Python dependencies or model API.
+- Original implementation motivated by documented architecture of Polaris, PaperKit and Academic Paper Workflow. See docs/v21-design.md.
+
 ## [2.0.0] — scientific integrity, reliability and lean skills
 
 - Added human-attested claim ledger, final integrity gate, strict citation handling, stage SHA-256 checkpoints, isolated compiler staging and stale-output detection.

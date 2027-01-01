@@ -212,10 +212,13 @@ def main() -> int:
             # Only publish newly compiled files after verification. Existing successful
             # outputs remain untouched on failure, with status=failed to invalidate them.
             published_figures = []
+            published_styles = []
             for path in Path(temp).iterdir():
                 if path.is_file() and path.suffix in (".tex", ".bib", ".cls", ".bst", ".sty", ".pdf", ".log"):
                     dst = Path(out_dir) / path.name
                     os.replace(path, dst)
+                    if dst.suffix in (".cls", ".bst", ".sty"):
+                        published_styles.append(dst)
                 elif path.is_dir() and path.name == "figures":
                     target = Path(out_dir) / "figures"
                     target.mkdir(exist_ok=True)
@@ -227,8 +230,11 @@ def main() -> int:
             for artifact in [Path(out_dir)/"paper.tex", Path(out_dir)/"paper.pdf", Path(out_dir)/"refs.bib"]:
                 if artifact.is_file():
                     hashes[artifact.name] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            # Bind all published TeX styles, including custom class and bibliography styles.
+            for artifact in published_styles:
+                hashes[artifact.name] = hashlib.sha256(artifact.read_bytes()).hexdigest()
             hashes.update({str(f.relative_to(out_dir)): hashlib.sha256(f.read_bytes()).hexdigest() for f in published_figures})
-            status("draft" if unresolved else "compiled", engine=engine, hashes=hashes, **analysis)
+            status("draft" if unresolved or not strict else "compiled", engine=engine, hashes=hashes, **analysis)
             print(f"PASS: newly compiled PDF at {out_dir}/paper.pdf")
             return 0
         except (OSError, ValueError) as exc:
