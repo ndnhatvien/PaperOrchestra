@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.0.0] — scientific integrity, reliability and lean skills
+
+- Added human-attested claim ledger, final integrity gate, strict citation handling, stage SHA-256 checkpoints, isolated compiler staging and stale-output detection.
+- Fixed unit/metric coincidence, self-claim attribution, coverage rounding/comments, invalid partially fixed citation pools, malformed reviewer scores/critical booleans, timing target/Fmax and cell/gate-count confusion, power parsing, CDF and Pareto behavior.
+- Privacy-first explicit roots and approved, locally redacted batches; setup is noninteractive and does not store credentials.
+- Added Expert IC/6G checklist and optional scientific-skills handoff; retained detailed workflow and original prompt references with compact skill entry points.
+- Added Python 3.12 dependency snapshot, CI workflows, deterministic benchmark and regression tests. Benchmark scope/limitations are documented in benchmarks/README.md.
+
 ## [Unreleased] — Wireless 6G & IC Design Adaptation
 
 Domain specialization package adapting PaperOrchestra for Wireless Communications, 6G Networks, and Integrated Circuit (IC) Design / VLSI.

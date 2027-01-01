@@ -60,6 +60,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -124,17 +125,29 @@ def main() -> int:
         print(f"ERROR: failed to load score JSONs: {e}", file=sys.stderr)
         return 3
 
-    p_overall = float(prev.get("overall_score", 0))
-    c_overall = float(curr.get("overall_score", 0))
+    def validated(score):
+        weights = [.20, .20, .15, .15, .20, .10]
+        def number(value):
+            if type(value) not in (float, int) or not math.isfinite(value) or not 0 <= value <= 100:
+                raise ValueError("scores must be finite numbers in [0,100]")
+            return float(value)
+        axes = score["axis_scores"]
+        values = [number(axes[ax]["score"]) for ax in AXES]
+        overall = number(score["overall_score"])
+        computed = sum(w * v for w, v in zip(weights, values))
+        if abs(overall - computed) > 0.51:
+            raise ValueError("overall score disagrees with weighted rubric")
+        return round(computed, 8), values
+    try:
+        p_overall, p_axes = validated(prev)
+        c_overall, c_axes = validated(curr)
+        if not 65 < args.accept_threshold <= 100 or not math.isfinite(args.plateau_threshold) or args.plateau_threshold < 0 or args.plateau_streak < 1 or args.consecutive_small < 0:
+            raise ValueError("invalid halt thresholds")
+    except (KeyError, TypeError, ValueError) as exc:
+        print(f"ERROR: invalid score JSON: {exc}", file=sys.stderr)
+        return 3
     overall_delta = c_overall - p_overall
-
-    p_axes = prev.get("axis_scores") or {}
-    c_axes = curr.get("axis_scores") or {}
-    deltas: dict[str, float] = {}
-    for ax in AXES:
-        ps = float((p_axes.get(ax) or {}).get("score", 0))
-        cs = float((c_axes.get(ax) or {}).get("score", 0))
-        deltas[ax] = cs - ps
+    deltas = {ax: cs - ps for ax, ps, cs in zip(AXES, p_axes, c_axes)}
     net_subaxis = sum(deltas.values())
 
     # --- Primary accept/revert decision ---

@@ -4,7 +4,7 @@ arxiv_search.py — Free, keyless arXiv search client for Phase 1 candidate disc
 
 arXiv is the premier open-access repository for preprints in Wireless Communications
 (cs.IT, math.IT, eess.SP), Computer Systems & Hardware (cs.AR, cs.NI), and Machine Learning.
-This script uses arXiv's official public API (http://export.arxiv.org/api/query)
+This script uses arXiv's official public API (https://export.arxiv.org/api/query)
 using Python standard library only (no external dependencies, no API key needed).
 
 Usage:
@@ -32,12 +32,13 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-ARXIV_API_URL = "http://export.arxiv.org/api/query"
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
 DEFAULT_NUM = 10
 MAX_NUM = 50
 SNIPPET_CAP = 1500
@@ -48,9 +49,13 @@ def build_arxiv_url(query: str, num_results: int = 10, category: str | None = No
     clean_q = re.sub(r"[^\w\s\-\+]", " ", query).strip()
     words = clean_q.split()
     query_parts = [f"all:{w}" for w in words if w]
-    search_expr = "+AND+".join(query_parts) if query_parts else "all:6G"
+    search_expr = "+AND+".join(urllib.parse.quote(part, safe=":-") for part in query_parts)
+    if not search_expr:
+        raise ValueError("query cannot be empty")
 
     if category:
+        if not re.fullmatch(r"[A-Za-z0-9.-]+", category):
+            raise ValueError("invalid category")
         search_expr = f"cat:{category}+AND+({search_expr})"
 
     params = {
@@ -127,16 +132,22 @@ def search_arxiv(query: str, num_results: int = 10, category: str | None = None,
         url,
         headers={"User-Agent": "PaperOrchestra-arXiv-Client/1.0 (academic research)"}
     )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            xml_text = resp.read().decode("utf-8", errors="replace")
-            return parse_arxiv_response(xml_text, discovered_for)
-    except urllib.error.HTTPError as e:
-        print(f"ERROR: arXiv HTTP {e.code}: {e.reason}", file=sys.stderr)
-        return []
-    except urllib.error.URLError as e:
-        print(f"ERROR: arXiv network error: {e.reason}", file=sys.stderr)
-        return []
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                xml_text = resp.read().decode("utf-8", errors="replace")
+                ET.fromstring(xml_text)
+                return parse_arxiv_response(xml_text, discovered_for)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise RuntimeError(f"arXiv HTTP {exc.code}") from exc
+            retry = exc.headers.get("Retry-After", "")
+            time.sleep(min(10, max(1, int(retry))) if retry.isdigit() else 2 ** (attempt+1))
+        except urllib.error.URLError as exc:
+            if attempt == 2:
+                raise RuntimeError("arXiv transport failed") from exc
+            time.sleep(2 ** (attempt+1))
+    raise RuntimeError("arXiv retry limit exceeded")
 
 
 def main() -> int:
@@ -148,7 +159,11 @@ def main() -> int:
     parser.add_argument("--raw", action="store_true", help="Print formatted JSON to stdout")
     args = parser.parse_args()
 
-    results = search_arxiv(args.query, args.num_results, args.category, args.discovered_for)
+    try:
+        results = search_arxiv(args.query, args.num_results, args.category, args.discovered_for)
+    except (RuntimeError, ValueError, ET.ParseError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     if not results:
         print(f"WARN: No results returned from arXiv for query: {args.query}", file=sys.stderr)
         print("[]")

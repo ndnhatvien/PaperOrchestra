@@ -1,0 +1,97 @@
+{
+  "root": "PaperOrchestra-v2",
+  "passed": 18,
+  "total": 18,
+  "cases": [
+    {
+      "case": "unit_collision",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "cited_self_claim",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "engineering_power",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "valid_matching_metric",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "case": "rounding_one_record",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "commented_citations",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "foreign_citation",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "valid_coverage",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "case": "partial_schema_fix",
+      "passed": true,
+      "observed": "1"
+    },
+    {
+      "case": "target_not_fmax",
+      "passed": true,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Assumed units when unlabelled | ns, um2 | \u2014 | \u2014 |\n| Target Clock Frequency (not Fmax) | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Cell Count (not equivalent gates) | 42 | cells | \u2014 |\n| Dynamic Power | 0.002 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "cell_count_not_gate_count",
+      "passed": true,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Assumed units when unlabelled | ns, um2 | \u2014 | \u2014 |\n| Target Clock Frequency (not Fmax) | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Cell Count (not equivalent gates) | 42 | cells | \u2014 |\n| Dynamic Power | 0.002 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "scientific_power_units",
+      "passed": true,
+      "observed": "### EDA Hardware Synthesis & PPA Summary (log.md)\n\n| Metric | Measured / Synthesized Value | Unit | Direction |\n|:---|:---|:---|:---:|\n| Assumed units when unlabelled | ns, um2 | \u2014 | \u2014 |\n| Target Clock Frequency (not Fmax) | 1000.00 | MHz | \u2191 |\n| Clock Period | 1.000 | ns | \u2193 |\n| Worst Setup Slack | -0.200 (VIOLATED) | ns | \u2191 |\n| Cell Count (not equivalent gates) | 42 | cells | \u2014 |\n| Dynamic Power | 0.002 | mW | \u2193 |\n\n"
+    },
+    {
+      "case": "missing_score_axes",
+      "passed": true,
+      "observed": "3"
+    },
+    {
+      "case": "typed_critical_resolution",
+      "passed": true,
+      "observed": "3"
+    },
+    {
+      "case": "cdf_render",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "case": "stale_figure",
+      "passed": true,
+      "observed": "b'NEW'"
+    },
+    {
+      "case": "symlink_scope",
+      "passed": true,
+      "observed": "[]"
+    },
+    {
+      "case": "uncertain_date",
+      "passed": true,
+      "observed": "1"
+    }
+  ]
+}

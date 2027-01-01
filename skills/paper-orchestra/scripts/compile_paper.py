@@ -21,6 +21,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import hashlib
+import json
+from pathlib import Path
 
 
 def parse_tex_log(log_text: str) -> dict:
@@ -32,13 +36,13 @@ def parse_tex_log(log_text: str) -> dict:
     for line in log_text.splitlines():
         if line.startswith("!"):
             errors.append(line[1:].strip())
-        elif "Citation" in line and "undefined" in line:
+        elif ("Citation" in line or "citations" in line) and "undefined" in line:
             m = re.search(r"Citation `?([^']+)'? on page \d+ undefined", line)
             if m:
                 undefined_citations.append(m.group(1))
             else:
                 undefined_citations.append(line.strip())
-        elif "Reference" in line and "undefined" in line:
+        elif ("Reference" in line or "references" in line) and "undefined" in line:
             m = re.search(r"Reference `?([^']+)'? on page \d+ undefined", line)
             if m:
                 undefined_refs.append(m.group(1))
@@ -62,6 +66,12 @@ def stage_resources(draft_tex: str, bib_file: str | None, figures_dir: str | Non
     if os.path.abspath(draft_tex) != os.path.abspath(target_tex):
         shutil.copyfile(draft_tex, target_tex)
 
+    # Legacy drafts reference ../figures; compile entirely inside isolated staging.
+    tex = Path(target_tex)
+    if os.path.abspath(draft_tex) != os.path.abspath(target_tex):
+        text = tex.read_text(encoding="utf-8")
+        tex.write_text(text.replace("../figures/", "figures/"), encoding="utf-8")
+
     # 2. Copy bib file if present
     if bib_file and os.path.isfile(bib_file):
         target_bib = os.path.join(out_dir, "refs.bib")
@@ -75,7 +85,7 @@ def stage_resources(draft_tex: str, bib_file: str | None, figures_dir: str | Non
         for fname in os.listdir(figures_dir):
             src_f = os.path.join(figures_dir, fname)
             dst_f = os.path.join(target_figs, fname)
-            if os.path.isfile(src_f) and not os.path.exists(dst_f):
+            if os.path.isfile(src_f) and not os.path.islink(src_f) and Path(src_f).suffix.lower() in (".png", ".pdf", ".jpg", ".jpeg", ".eps") and os.path.abspath(src_f) != os.path.abspath(dst_f):
                 shutil.copyfile(src_f, dst_f)
 
     # 4. Copy any .cls or .bst style files from templates_dir if provided
@@ -91,12 +101,19 @@ def stage_resources(draft_tex: str, bib_file: str | None, figures_dir: str | Non
 
 def compile_with_latexmk(out_dir: str) -> tuple[int, str]:
     """Run latexmk in out_dir."""
-    cmd = ["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"]
+    cmd = ["latexmk", "-norc", "-pdf", "-pdflatex=pdflatex -no-shell-escape %O %S", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"]
     try:
-        res = subprocess.run(cmd, cwd=out_dir, capture_output=True, text=True, timeout=120)
+        res = subprocess.run(cmd, cwd=out_dir, capture_output=True, text=True, timeout=120, env=tex_env(out_dir))
         return res.returncode, res.stdout + "\n" + res.stderr
     except Exception as e:
         return 1, f"latexmk execution failed: {e}"
+
+
+def tex_env(out_dir):
+    # Defense in depth, not an OS sandbox. Do not inherit API keys.
+    env = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR")}
+    env.update({"HOME": str(Path(out_dir).resolve()), "openin_any": "p", "openout_any": "p"})
+    return env
 
 
 def compile_with_pdflatex(out_dir: str, has_bib: bool) -> tuple[int, str]:
@@ -104,22 +121,32 @@ def compile_with_pdflatex(out_dir: str, has_bib: bool) -> tuple[int, str]:
     log_output = []
 
     def run_cmd(args):
-        r = subprocess.run(args, cwd=out_dir, capture_output=True, text=True, timeout=60)
-        log_output.append(r.stdout + "\n" + r.stderr)
-        return r.returncode
+        try:
+            r = subprocess.run(args, cwd=out_dir, capture_output=True, text=True, timeout=60, env=tex_env(out_dir))
+            log_output.append(r.stdout + "\n" + r.stderr)
+            return r.returncode
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            log_output.append(str(exc))
+            return 1
 
     # Pass 1: pdflatex
-    rc = run_cmd(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
+    rc = run_cmd(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
     if rc != 0:
         return rc, "\n".join(log_output)
 
     # Pass 2: bibtex
     if has_bib and shutil.which("bibtex"):
-        run_cmd(["bibtex", "paper"])
+        rc = run_cmd(["bibtex", "paper"])
+        if rc:
+            return rc, "\n".join(log_output)
+    elif has_bib:
+        return 1, "bibtex is unavailable"
 
     # Pass 3 & 4: pdflatex for cross-references
-    run_cmd(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
-    rc = run_cmd(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
+    rc = run_cmd(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
+    if rc:
+        return rc, "\n".join(log_output)
+    rc = run_cmd(["pdflatex", "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"])
 
     return rc, "\n".join(log_output)
 
@@ -132,7 +159,8 @@ def main() -> int:
     parser.add_argument("--figures", help="Path to figures directory")
     parser.add_argument("--out-dir", help="Output directory for compilation (defaults to workspace/final/)")
     parser.add_argument("--engine", choices=["auto", "latexmk", "pdflatex"], default="auto")
-    parser.add_argument("--strict", action="store_true", help="Fail if any undefined citations remain")
+    parser.add_argument("--strict", action="store_true", help="Strict mode is the default")
+    parser.add_argument("--allow-unresolved", action="store_true", help="Draft only: allow unresolved citations/references")
     args = parser.parse_args()
 
     # Determine paths
@@ -154,53 +182,59 @@ def main() -> int:
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     templates_dir = os.path.join(repo_root, "templates")
 
-    print(f"Staging compilation resources in: {out_dir}")
-    stage_resources(draft_tex, bib_file, figures_dir, templates_dir, out_dir)
-
-    has_bib = bool(bib_file and os.path.isfile(bib_file))
+    out_dir = os.path.abspath(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    status_path = Path(out_dir) / "compilation_status.json"
+    def status(state, **extra):
+        status_path.write_text(json.dumps({"status": state, **extra}, indent=2), encoding="utf-8")
+    status("running")
     engine = args.engine
     if engine == "auto":
         engine = "latexmk" if shutil.which("latexmk") else "pdflatex"
-
-    print(f"Compiling with engine: {engine} ...")
-    if engine == "latexmk":
-        rc, full_log = compile_with_latexmk(out_dir)
-    else:
-        rc, full_log = compile_with_pdflatex(out_dir, has_bib)
-
-    # Inspect log file directly if present
-    log_path = os.path.join(out_dir, "paper.log")
-    if os.path.isfile(log_path):
-        with open(log_path, "r", encoding="utf-8", errors="replace") as f:
-            log_content = f.read()
-    else:
-        log_content = full_log
-
-    analysis = parse_tex_log(log_content)
-
-    pdf_path = os.path.join(out_dir, "paper.pdf")
-    pdf_generated = os.path.isfile(pdf_path) and os.path.getsize(pdf_path) > 0
-
-    if rc != 0 or not pdf_generated:
-        print(f"\n[FAIL] Compilation failed with exit code {rc}", file=sys.stderr)
-        if analysis["fatal_errors"]:
-            print("Fatal TeX Errors:", file=sys.stderr)
-            for err in analysis["fatal_errors"][:5]:
-                print(f"  ! {err}", file=sys.stderr)
-        return 1
-
-    print(f"\n[PASS] PDF generated successfully: {pdf_path} ({os.path.getsize(pdf_path):,} bytes)")
-
-    if analysis["undefined_citations"]:
-        print(f"WARN: {len(analysis['undefined_citations'])} undefined citation(s): {analysis['undefined_citations'][:5]}")
-    if analysis["undefined_refs"]:
-        print(f"WARN: {len(analysis['undefined_refs'])} undefined cross-reference(s): {analysis['undefined_refs'][:5]}")
-
-    if args.strict and (analysis["undefined_citations"] or analysis["undefined_refs"]):
-        print("[FAIL] Strict mode: failing due to undefined citations or references", file=sys.stderr)
-        return 1
-
-    return 0
+    # Isolated staging prevents old .aux, .bbl, log, PDF or figure reuse.
+    with tempfile.TemporaryDirectory(prefix=".compile-", dir=os.path.dirname(out_dir)) as temp:
+        try:
+            stage_resources(draft_tex, bib_file, figures_dir, templates_dir, temp)
+            has_bib = bool(bib_file and os.path.isfile(bib_file))
+            rc, full_log = (compile_with_latexmk(temp) if engine == "latexmk" else compile_with_pdflatex(temp, has_bib))
+            log = Path(temp) / "paper.log"
+            log_content = log.read_text(encoding="utf-8", errors="replace") if log.exists() else full_log
+            analysis = parse_tex_log(log_content)
+            pdf = Path(temp) / "paper.pdf"
+            valid_pdf = pdf.is_file() and pdf.stat().st_size > 5 and pdf.open("rb").read(5) == b"%PDF-"
+            unresolved = bool(analysis["undefined_citations"] or analysis["undefined_refs"])
+            strict = args.strict or not args.allow_unresolved
+            if rc or not valid_pdf or analysis["fatal_errors"] or (strict and unresolved):
+                (Path(out_dir) / "compilation_error.log").write_text(full_log + "\n" + log_content, encoding="utf-8")
+                status("failed", engine=engine, exit_code=rc, **analysis)
+                print(f"FAIL: compilation/verification failed: {analysis}", file=sys.stderr)
+                return 1
+            # Only publish newly compiled files after verification. Existing successful
+            # outputs remain untouched on failure, with status=failed to invalidate them.
+            published_figures = []
+            for path in Path(temp).iterdir():
+                if path.is_file() and path.suffix in (".tex", ".bib", ".cls", ".bst", ".sty", ".pdf", ".log"):
+                    dst = Path(out_dir) / path.name
+                    os.replace(path, dst)
+                elif path.is_dir() and path.name == "figures":
+                    target = Path(out_dir) / "figures"
+                    target.mkdir(exist_ok=True)
+                    for figure in path.iterdir():
+                        if figure.is_file():
+                            os.replace(figure, target / figure.name)
+                            published_figures.append(target / figure.name)
+            hashes = {}
+            for artifact in [Path(out_dir)/"paper.tex", Path(out_dir)/"paper.pdf", Path(out_dir)/"refs.bib"]:
+                if artifact.is_file():
+                    hashes[artifact.name] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            hashes.update({str(f.relative_to(out_dir)): hashlib.sha256(f.read_bytes()).hexdigest() for f in published_figures})
+            status("draft" if unresolved else "compiled", engine=engine, hashes=hashes, **analysis)
+            print(f"PASS: newly compiled PDF at {out_dir}/paper.pdf")
+            return 0
+        except (OSError, ValueError) as exc:
+            status("failed", error=str(exc))
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 1
 
 
 if __name__ == "__main__":

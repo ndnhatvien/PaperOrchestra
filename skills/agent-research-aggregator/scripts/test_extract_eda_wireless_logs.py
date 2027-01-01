@@ -21,6 +21,7 @@ class TestExtractEDAWirelessLogs(unittest.TestCase):
         Total cell area: 421500.5
         Total number of cells: 154200
         -----------------------------------------------------------------------------
+        Clock period: 1.000 ns
         clock clk (rise edge)                    1.000      1.000
         data arrival time                                  -0.850
         -----------------------------------------------------------------------------
@@ -32,16 +33,18 @@ class TestExtractEDAWirelessLogs(unittest.TestCase):
         """
         metrics = parse_eda_report(sample_rpt)
         self.assertEqual(metrics["clock_period_ns"], 1.0)
-        self.assertEqual(metrics["max_freq_mhz"], 1000.0)
+        self.assertIsNone(metrics["max_freq_mhz"])
+        self.assertEqual(metrics["target_freq_mhz"], 1000.0)
         self.assertEqual(metrics["slack_ns"], 0.15)
         self.assertEqual(metrics["total_area_um2"], 421500.5)
-        self.assertEqual(metrics["gate_count"], 154200)
+        self.assertIsNone(metrics["gate_count"])
+        self.assertEqual(metrics["cell_count"], 154200)
         self.assertEqual(metrics["dynamic_power_mw"], 42.5)
-        self.assertEqual(metrics["leakage_power_uw"], 850.25)
+        self.assertAlmostEqual(metrics["leakage_power_uw"], 850.25)
         self.assertEqual(metrics["total_power_mw"], 43.3503)
 
         md = format_eda_markdown(metrics)
-        self.assertIn("Max Clock Frequency", md)
+        self.assertIn("Target Clock Frequency (not Fmax)", md)
         self.assertIn("1000.00", md)
         self.assertIn("43.350", md)
 

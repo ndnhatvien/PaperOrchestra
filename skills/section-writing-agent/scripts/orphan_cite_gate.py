@@ -16,12 +16,9 @@ Usage:
 import re
 import sys
 
-CITE_RE = re.compile(
-    r"\\(?:cite|citep|citet|citeauthor|citeyear|autocite|parencite|textcite)"
-    r"(?:\[[^\]]*\])?"
-    r"\{([^}]+)\}"
-)
-BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)", re.M)
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from tex_citations import extract_cited_keys, BIB_KEY_RE
 
 
 def main() -> int:
@@ -38,12 +35,8 @@ def main() -> int:
         print(f"ERROR: no @entry keys found in {bib_path}", file=sys.stderr)
         return 1
 
-    cite_keys: set[str] = set()
-    for m in CITE_RE.finditer(tex):
-        for k in m.group(1).split(","):
-            k = k.strip()
-            if k:
-                cite_keys.add(k)
+    cite_keys = extract_cited_keys(tex, include_nocite=True)
+    cite_keys.discard("*")
 
     orphans = sorted(cite_keys - bib_keys)
     unused = sorted(bib_keys - cite_keys)

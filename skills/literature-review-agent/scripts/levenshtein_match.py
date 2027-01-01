@@ -21,12 +21,9 @@ import argparse
 import re
 import sys
 
-try:
-    import Levenshtein
-except ImportError:
-    print("ERROR: python-Levenshtein required. Install with: pip install python-Levenshtein",
-          file=sys.stderr)
-    sys.exit(2)
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from title_similarity import ratio as indel_ratio
 
 
 def normalize(s: str) -> str:
@@ -38,9 +35,9 @@ def normalize(s: str) -> str:
 
 def ratio(a: str, b: str, substring_bypass: bool = False) -> int:
     na, nb = normalize(a), normalize(b)
-    r = int(round(Levenshtein.ratio(na, nb) * 100))
+    r = indel_ratio(na, nb) if na and nb else 0
     if substring_bypass and len(na.split()) < 4:
-        if na in nb:
+        if na and na in nb:
             return max(r, 95)
     return r
 

@@ -5,8 +5,7 @@ check_cutoff.py — Strict temporal cutoff check for citation verification.
 Implements the paper's Rule 3 (App. D.3): a paper passes only if its
 publication date strictly predates the research cutoff. When only the year
 is known, assume the worst case (Dec 31). When year + month are known,
-assume day-1 of that month (per the paper's "first day of that month"
-default).
+assume the last day of that month (conservative V2 policy).
 
 Exit codes:
     0  paper strictly predates cutoff (PASS)
@@ -20,6 +19,7 @@ Usage:
 """
 import argparse
 import datetime as dt
+import calendar
 import sys
 
 
@@ -45,10 +45,14 @@ def main() -> int:
                   file=sys.stderr)
             return 2
     elif args.paper_year:
-        if args.paper_month:
-            paper_date = dt.date(args.paper_year, args.paper_month, 1)
-        else:
-            paper_date = dt.date(args.paper_year, 12, 31)
+        try:
+            if args.paper_month is not None:
+                paper_date = dt.date(args.paper_year, args.paper_month, calendar.monthrange(args.paper_year,args.paper_month)[1])
+            else:
+                paper_date = dt.date(args.paper_year, 12, 31)
+        except (ValueError, IndexError):
+            print("ERROR: invalid year or month", file=sys.stderr)
+            return 2
     else:
         print("ERROR: must provide --paper-date OR --paper-year", file=sys.stderr)
         return 2

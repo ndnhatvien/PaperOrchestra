@@ -38,10 +38,11 @@ Output JSON:
 """
 import argparse
 import json
+import hashlib
 import os
 import re
 import sys
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 
 # ── numeric claim patterns ────────────────────────────────────────────────────
@@ -81,8 +82,8 @@ CLAIM_PATTERNS: list[re.Pattern] = [
     # LaTeX table cells: numbers in tabular environments (heuristic)
     re.compile(r"\\textbf\{(\d+\.?\d*)\}"),
     re.compile(r"(\d{2,3}\.\d{1,2})\s*(?:\\\\|&|\})"),
+    re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?:GHz|MHz|kHz|Hz|mW|uW|µW|μW|nW|W|mV|V|pJ|nJ|fJ|J|ns|ps|ms|us|µs|μs|dBm|dB|TOPS/W|TOPS|Gbps|Mbps|bps/Hz|mm²|μm²|um2|mm2)\b", re.I),
 ]
-
 # Pattern ids whose matches are structural rather than rhetorical. Small
 # integers and bare years hit these constantly, so they are filtered harder.
 GENERIC_PATTERN_IDS = {7, 8}
@@ -239,7 +240,8 @@ def extract_claims(tex: str) -> list[Claim]:
                 continue
             seen.add(key)
 
-            is_prior = bool(PRIOR_WORK_CONTEXT.search(sentence))
+            is_prior = bool("[CITE]" in sentence and PRIOR_WORK_CONTEXT.search(sentence)
+                            and not re.search(r"\b(?:we|our|ours|this work|proposed (?:method|system|design|model))\b", sentence, re.I))
 
             # Wider context for the human-readable context snippet
             start_ctx = max(0, m.start() - CONTEXT_WINDOW)
@@ -263,13 +265,59 @@ def find_evidence(value: str, log_text: str) -> str | None:
     Return a snippet from the log containing the given numeric value, or None.
     Matches whole decimal numbers (e.g. "87.4" matches "87.4" but not "87.41").
     """
-    pat = re.compile(r"(?<!\d)" + re.escape(value) + r"(?!\d)")
+    pat = re.compile(r"(?<![\d.\w+-])" + re.escape(value) + r"(?![\d.\w])")
     m = pat.search(log_text)
     if not m:
         return None
     start = max(0, m.start() - 80)
     end = min(len(log_text), m.end() + 80)
     return log_text[start:end].replace("\n", " ").strip()
+
+
+# Only same-line matching is automatic, and still marked a candidate, not proof.
+# Table cells, relative improvements and equivalent unit conversions require
+# explicit human evidence; a numerical coincidence is never sufficient.
+METRIC_PATTERNS = {
+    "accuracy": r"\baccuracy\b", "recall": r"\brecall\b",
+    "precision": r"\bprecision\b", "ber": r"\b(?:ber|bit error rate)\b",
+    "bler": r"\b(?:bler|block error rate)\b", "sinr": r"\bsinr\b",
+    "snr": r"\bsnr\b", "latency": r"\b(?:latency|delay)\b",
+    "power": r"\bpower\b", "area": r"\barea\b",
+    "fmax": r"\b(?:fmax|maximum clock frequency)\b",
+    "frequency": r"\b(?:frequency|clock)\b",
+    "efficiency": r"\b(?:efficiency|energy efficiency)\b",
+    "throughput": r"\b(?:throughput|sum.rate)\b",
+    "f1": r"\bf1\b", "map": r"\bmap\b", "auc": r"\bauc\b",
+}
+UNIT_RE = re.compile(r"(?<![a-zA-Z])(%|GHz|MHz|kHz|Hz|mW|uW|µW|μW|nW|W|mV|V|pJ|nJ|fJ|J|ns|ps|ms|us|µs|μs|dBm|dB|TOPS/W|TOPS|Gbps|Mbps|bps/Hz|mm²|μm²|um2|mm2)(?![a-zA-Z])")
+
+
+def metric_set(text):
+    return {key for key, pattern in METRIC_PATTERNS.items() if re.search(pattern, text, re.I)}
+
+
+def units(text):
+    return {m.group(0).replace("µ", "u").replace("μ", "u").replace("²", "2") for m in UNIT_RE.finditer(text)}
+
+
+def candidate_evidence(claim, log_text):
+    metrics, required_units = metric_set(claim.sentence), units(claim.sentence)
+    if len(metrics) != 1 or len(required_units) != 1:
+        return None
+    if re.search(r"\b(?:improves?|reduces?|increases?|decreases?|compared|versus|by)\b", claim.sentence, re.I):
+        return None
+    for line_no, line in enumerate(log_text.splitlines(), 1):
+        if (metric_set(line) == metrics and units(line) == required_units
+                and find_evidence(claim.value, line)
+                and not re.search(r"unverified|estimated|hypothetic|target", line, re.I)):
+            return {"line": line_no, "snippet": line.strip(), "metric": next(iter(metrics)),
+                    "unit": next(iter(required_units))}
+    return None
+
+
+def claim_id(claim):
+    return hashlib.sha256(f"{claim.section}|{claim.value}|{claim.sentence}".encode()).hexdigest()[:20]
+
 
 
 def write_claim_map(report: dict, path: str) -> None:
@@ -318,6 +366,8 @@ def main() -> int:
     p.add_argument("--paper", required=True, help="Path to paper.tex (draft)")
     p.add_argument("--log",   required=True, help="Path to experimental_log.md")
     p.add_argument("--out",   required=True, help="Output path for claim_evidence_report.json")
+    p.add_argument("--strict", action="store_true", help="Fail unless a matching human-reviewed ledger covers every extracted claim")
+    p.add_argument("--review", help="Human-approved ledger JSON (see references/evidence-ledger.md)")
     p.add_argument("--out-md", help="Optional path for the human-readable claim-evidence map (markdown)")
     args = p.parse_args()
 
@@ -338,33 +388,20 @@ def main() -> int:
     uncertain: list[dict] = []
 
     for c in claims:
-        evidence = find_evidence(c.value, log_text)
-
+        item = {"id": claim_id(c), "claim": c.sentence[:1000] or c.context,
+                "value": c.value, "section": c.section, "context": c.context}
+        evidence = candidate_evidence(c, log_text)
         if c.is_prior_work:
-            uncertain.append({
-                "claim": c.sentence[:300] or c.context[:200],
-                "value": c.value,
-                "section": c.section,
-                "context": c.context,
-                "reason": "sentence carries a citation or prior-work cue — attributed, not claimed",
-            })
+            uncertain.append({**item, "reason": "Attribution needs verification against the cited source"})
         elif evidence is not None:
-            supported.append({
-                "claim": c.sentence[:300] or c.context[:200],
-                "value": c.value,
-                "section": c.section,
-                "context": c.context,
-                "evidence_snippet": evidence,
-            })
+            supported.append({**item, "evidence_snippet": evidence["snippet"],
+                              "evidence_line": evidence["line"], "metric": evidence["metric"],
+                              "unit": evidence["unit"], "status": "candidate_match"})
         else:
-            unsupported.append({
-                "claim": c.sentence[:300] or c.context[:200],
-                "value": c.value,
-                "section": c.section,
-                "context": c.context,
-            })
-
+            unsupported.append({**item, "reason": "No unambiguous same-metric and same-unit evidence"})
     report = {
+        "paper_sha256": hashlib.sha256(tex.encode()).hexdigest(),
+        "log_sha256": hashlib.sha256(log_text.encode()).hexdigest(),
         "supported":   supported,
         "unsupported": unsupported,
         "uncertain":   uncertain,
@@ -389,15 +426,40 @@ def main() -> int:
     print(f"  unsupported: {s['unsupported']}")
     print(f"  attributed:  {s['uncertain']}  (cited to another paper)")
 
-    if unsupported:
+    if args.strict:
+        try:
+            review = json.loads(open(args.review, encoding="utf-8").read()) if args.review else {}
+            if (review.get("paper_sha256") != report["paper_sha256"] or review.get("log_sha256") != report["log_sha256"]
+                    or review.get("reviewed_all_claims") is not True or not isinstance(review.get("reviewer"), str)
+                    or not review["reviewer"].strip()):
+                raise ValueError("missing or stale human approval")
+            entries = review.get("claims")
+            if not isinstance(entries, list):
+                raise ValueError("claims must be a list")
+            checked = {}
+            for entry in entries:
+                if (not isinstance(entry, dict) or entry.get("status") != "verified"
+                        or any(not isinstance(entry.get(k), str) or not entry[k].strip()
+                               for k in ("id", "source", "locator", "metric", "unit", "conditions", "evidence"))
+                        or entry["id"] in checked):
+                    raise ValueError("invalid or duplicate review entry")
+                checked[entry["id"]] = entry
+            if set(checked) != {claim_id(c) for c in claims}:
+                raise ValueError("review entries do not exactly cover current extracted claims")
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            print(f"BLOCK: final integrity review required: {exc}", file=sys.stderr)
+            return 1
+        print("Review ledger matches current inputs and extracted claims; content remains human-attested.")
+        return 0
+    if unsupported or uncertain:
         print("\nUNSUPPORTED claims (not found in experimental_log.md):")
         for item in unsupported:
             print(f"  [{item['value']}] {item['claim'][:120]}")
-        print(f"\nWARN: {len(unsupported)} unsupported claim(s) — review before submission.")
+        print(f"\nWARN: {len(unsupported)} unsupported and {len(uncertain)} attributed claim(s) — review before submission.")
         print(f"Full report: {args.out}")
         return 1
 
-    print(f"PASS — all extracted claims are corroborated by experimental_log.md")
+    print(f"PASS — extracted claims have candidate matches; human review still required")
     return 0
 
 

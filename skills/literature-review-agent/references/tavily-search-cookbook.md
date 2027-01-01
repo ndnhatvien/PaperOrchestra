@@ -47,7 +47,7 @@ for debugging.
    blocks `*.env` and `.env*` patterns) and source it:
 
    ```bash
-   set -a; source .env; set +a
+   # Set the key through your shell or trusted secret manager; do not source untrusted files.
    ```
 
 **This repo never commits a key.** The helper reads `TAVILY_API_KEY` from

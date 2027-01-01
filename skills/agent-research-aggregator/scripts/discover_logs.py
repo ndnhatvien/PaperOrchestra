@@ -10,7 +10,7 @@ which files to read.
 
 Usage:
     python discover_logs.py \\
-        --search-roots . ~ \\
+        --search-roots . \\
         --agents claude,cursor,antigravity,openclaw \\
         --depth 4 \\
         --since 2025-01-01 \\
@@ -155,7 +155,7 @@ def file_entry(path: Path, agent: str, priority: str, since: datetime | None) ->
         return None
     if path.suffix.lower() in SKIP_EXTENSIONS:
         return None
-    if not path.is_file():
+    if path.is_symlink() or path.resolve() != path.absolute() or not path.is_file():
         return None
     if is_binary(path):
         return None
@@ -172,6 +172,7 @@ def file_entry(path: Path, agent: str, priority: str, since: datetime | None) ->
         "priority": priority,
         "size_bytes": size,
         "modified_iso": datetime.fromtimestamp(mtime, tz=timezone.utc).isoformat(),
+        "mtime_ns": path.stat().st_mtime_ns,
         "truncated": size > MAX_FILE_BYTES,
     }
 
@@ -277,6 +278,7 @@ def infer_project(path: Path, search_root: Path, agent: str) -> str:
 def main():
     parser = argparse.ArgumentParser(description="Discover AI agent experiment logs")
     parser.add_argument("--search-roots", default=".", help="Comma-separated root dirs to scan")
+    parser.add_argument("--include-global", action="store_true", help="Explicitly include global agent caches outside search roots")
     parser.add_argument("--agents", default="claude,cursor,antigravity,openclaw",
                         help="Comma-separated agent types to scan")
     parser.add_argument("--depth", type=int, default=4, help="Max directory depth")
@@ -312,11 +314,11 @@ def main():
             dirs_to_scan: list[Path] = []
             for cache_dir in spec["cache_dirs"]:
                 candidate = root / cache_dir
-                if candidate.exists():
+                if candidate.is_dir() and not candidate.is_symlink() and candidate.resolve().is_relative_to(root):
                     dirs_to_scan.append(candidate)
-            for global_dir in spec["global_dirs"]:
+            for global_dir in spec["global_dirs"] if args.include_global else []:
                 candidate = Path(global_dir)
-                if candidate.exists():
+                if candidate.is_dir() and not candidate.is_symlink():
                     dirs_to_scan.append(candidate)
 
             for base in dirs_to_scan:
@@ -381,6 +383,7 @@ def main():
         "generated_at": datetime.now(tz=timezone.utc).isoformat(),
         "search_roots": [str(r) for r in search_roots],
         "agents_scanned": enabled_agents,
+        "included_global": args.include_global,
         "since": args.since,
         "depth": args.depth,
         "selected_project": args.project,

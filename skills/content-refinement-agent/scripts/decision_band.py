@@ -31,6 +31,7 @@ Exit codes:
 """
 import argparse
 import json
+import math
 import sys
 
 DEFAULT_ACCEPT_MIN = 80
@@ -71,7 +72,7 @@ def main() -> int:
     p.add_argument("--major-min", type=float, default=DEFAULT_MAJOR_MIN)
     args = p.parse_args()
 
-    if not (args.accept_min > args.minor_min > args.major_min):
+    if not (100 >= args.accept_min > args.minor_min > args.major_min >= 0):
         print("ERROR: thresholds must satisfy accept-min > minor-min > major-min",
               file=sys.stderr)
         return 2
@@ -88,6 +89,9 @@ def main() -> int:
                   file=sys.stderr)
             return 2
 
+    if not math.isfinite(score) or not 0 <= score <= 100:
+        print("ERROR: score must be finite and in [0,100]", file=sys.stderr)
+        return 2
     band = band_for(score, args.accept_min, args.minor_min, args.major_min)
     out = {
         "overall_score": score,

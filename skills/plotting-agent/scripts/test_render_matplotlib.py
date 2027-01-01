@@ -65,6 +65,7 @@ class TestRenderMatplotlib(unittest.TestCase):
     def test_render_pareto_tradeoff(self):
         spec = {
             "type": "pareto",
+            "x_goal": "max", "y_goal": "max",
             "aspect_ratio": "3:2",
             "xlabel": "Throughput [TOPS]",
             "ylabel": "Energy Efficiency [TOPS/W]",
