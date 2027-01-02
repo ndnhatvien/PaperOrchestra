@@ -18,9 +18,9 @@ not measured LLM review accuracy. Existing integrity benchmark remains 18/18.
 The public SPOT subset was actually downloaded at the pinned revision and
 processed with the adapter: 62 unique papers, 68 annotations, 666 image
 blocks. Only aggregate manifest and SHA-256 are committed; no external paper
-or gold content. No model predictions or independent SPOT adjudications have
-been produced yet. Do not compare these counts to an F1 score or the full SPOT
-metadata cohort.
+or gold content. The prepared corpus is distinct from the completed restricted eight-paper
+[blind model pilot](spot-pilot/README.md). Do not compare preparation counts
+to F1 or the full SPOT metadata cohort.
 
 ## Context
 
@@ -41,11 +41,13 @@ python tests/v21_release_smoke.py
 ```
 
 See [V2.3 protocol](../../docs/v23-audit.md) for a paired model evaluation
-on a frozen SPOT revision. Model comparison is pending; no claim of superiority
-or automated scientific certification.
+on a frozen SPOT revision. The completed pilot does not establish superiority or automated scientific
+certification.
 
-## Real-paper model pilot (checkpointed)
+## Real-paper model pilot (completed)
 
-See [SPOT blind pilot protocol](spot-pilot/README.md). The eight-paper sample,
-frozen prompt and scorer are prepared; independent Astra predictions and
-blind adjudication must be complete before reporting model-quality metrics.
+See [SPOT blind pilot protocol and results](spot-pilot/README.md). Both V2.2
+and V2.3 detected the same 6/9 annotated errors on 8 restricted-sample papers;
+V2.3 emitted 35 predictions vs 37, one fewer unsupported P0/P1, and a modest
+strict F1 change from 26.09% to 27.27%. Two independent blinded judges each
+covered four cases; no claim of a recall gain or general superiority.

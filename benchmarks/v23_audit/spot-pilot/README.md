@@ -73,3 +73,77 @@ sandbox. The instructions prohibit access, and no gold was loaded into
 reviewer prompts on purpose. Agent file-read attestations are not
 hardware-enforced. Use separate isolated contexts/filesystems for a formal
 external study.
+
+## Completed pilot — 2027-01-02
+
+Two independent GPT-6.3 Astra reviewers (high reasoning) completed all 16
+paper-review runs; C01–C02 were preserved across the credit interruption
+and C03–C08 were completed in two fresh, independent contexts with the same
+model, effort and exact frozen methods. Two additional blinded GPT-6.3
+Astra judges (high) each adjudicated four disjoint cases. There is one
+judgment per prediction and no inter-rater agreement estimate. All 72
+prediction anchors passed exact source-line checks. Reviewer-reported
+coverage was 8/8 papers and 31/31 images for each arm.
+
+| Metric | V2.2 | V2.3 |
+|---|---:|---:|
+| Predictions | 37 | 35 |
+| Strict SPOT matches (9 gold) | 6 | 6 |
+| Annotated-error precision | 16.22% | 17.14% |
+| Recall | 66.67% | 66.67% |
+| F1 | 26.09% | 27.27% |
+| Judge-supported predictions | 36/37 | 35/35 |
+| Supported without assigned gold match | 30 | 29 |
+| Unsupported | 1 | 0 |
+| Unsupported P0/P1 | 1 | 0 |
+| Invalid anchors | 0 | 0 |
+| Prediction-attached tool receipts | 13 | 13 |
+
+Both arms matched exactly the same six gold records. The difference in
+strict F1 (+1.19 percentage points) comes from fewer predicted issues, not
+more gold detections. Paired case bootstrap (10,000 draws): F1 difference
+95% percentile interval 0.00 to +3.64 points; precision difference
+0.00 to +2.95 points; recall equal in every sampled case. This restricted
+pilot does not demonstrate a recall improvement or statistically
+established superiority. C02 was missed by both; C07's gold annotation
+was redacted/underspecified, and C08 includes overlapping gold annotations.
+All nine annotations remain in the predeclared denominator; duplicate
+matches are forbidden. The SPOT annotations are not exhaustive negatives,
+so strict precision is not the true scientific false-positive rate.
+
+The model judge credited a large number of substantive unannotated
+findings. This is model adjudication, not expert/human verification.
+V2.2 found one additional supported nonmatch and one unsupported severe
+finding compared with V2.3, while V2.3 was more selective overall.
+Both reviewers produced 13 prediction-level tool receipts; those are
+records, not total actual tool calls.
+
+### Context footprint
+
+Based on reviewer-reported referenced files, counting the full file sizes
+once per phase (including files read only in portions), not consumed tokens:
+
+| Markdown reference footprint | V2.2 | V2.3 |
+|---|---:|---:|
+| Initial context | 6,485 B | 20,135 B |
+| Resumed context | 19,203 B | 18,345 B |
+| Sum across both contexts | 25,688 B | 38,480 B |
+
+V2.3 therefore referenced 49.8% more Markdown bytes across the two phases
+in this run. The two arms consumed identical paper input (236,867 text
+characters and 31 images); the actual billed tokens/cost, tool output
+tokens, and latency per case are unavailable. No token saving claim.
+
+### Disposition
+
+Keep V2.3's stronger deterministic audit and independent release gate;
+the measured review-quality change is modest and not a recall gain.
+Prioritize new coverage of missed substantive errors, compact the added
+reference docs, and test a preregistered broader sample including long
+multimodal papers, clean-paper negative controls, repeated model runs,
+and independent expert adjudication before making a superiority claim.
+
+See [results.json](results.json) for pseudonymous per-case counts, bootstrap
+intervals, file footprints and prediction/adjudication hashes. Raw source
+text, figures, reviewer outputs and human annotations remain local and
+are not committed.

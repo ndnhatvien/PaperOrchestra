@@ -88,6 +88,6 @@ for k,x in differences.items():
     x.sort()
     ci[k]={'delta':all_results['V2.3'][k]-all_results['V2.2'][k] if all_results['V2.3'][k] is not None and all_results['V2.2'][k] is not None else None,
            'percentile_95':[x[int(.025*(len(x)-1))],x[int(.975*(len(x)-1))]] if x else None}
-out={'results':all_results,'case_stats':case_stats,'paired_case_bootstrap':ci,'scope':'One model/one run per arm, one blind model judge, selected sample only. Gold nonmatches not automatically false positives. No true negative papers. No measured billed tokens.'}
+out={'results':all_results,'case_stats':case_stats,'paired_case_bootstrap':ci,'scope':'One reviewer model per arm, checkpointed initial and resumed contexts; two blind judge contexts on disjoint cases, one judgment per prediction; selected sample only. Gold nonmatches not automatically false positives. No true negative papers. No measured billed tokens.'}
 (root/'results-private.json').write_text(json.dumps(out,indent=2)+'\n')
 print(json.dumps({'results':all_results,'paired_case_bootstrap':ci},indent=2))
