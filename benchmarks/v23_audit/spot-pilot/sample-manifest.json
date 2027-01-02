@@ -1,0 +1,113 @@
+{
+  "sample_seed": 20270102,
+  "population": 62,
+  "eligible": 34,
+  "thresholds": {
+    "max_text_chars": 45000,
+    "max_images": 12
+  },
+  "sample": [
+    {
+      "case": "C01",
+      "text_chars": 40774,
+      "image_count": 0,
+      "lines": 266,
+      "paper_sha256": "170bd6ae53b513ad1f94fe5c5c81ac3c88ba9bcb6ece8b676c81bd5bcbf732e5",
+      "image_sha256": []
+    },
+    {
+      "case": "C02",
+      "text_chars": 16491,
+      "image_count": 2,
+      "lines": 115,
+      "paper_sha256": "0a78f3898c543d6d4355beaf54e2ee5d1a49b881501199063fdd56b2f0a689b9",
+      "image_sha256": [
+        "110e76051d4a0ceec826095c6be1df929dbbcf81f27ddff44b3ecf2331392037",
+        "13e70b590cfa9ef634fce632298d72297b7eda9b14ba061265ca213ed2f33448"
+      ]
+    },
+    {
+      "case": "C03",
+      "text_chars": 37916,
+      "image_count": 4,
+      "lines": 610,
+      "paper_sha256": "7e91461bba5790c9ba53d042c0e1a2deaa07876ec8b4103bbda032e3d49c67e3",
+      "image_sha256": [
+        "4558df3971468018e4f1db89f98b5f829ab7bc67db09c8fe72a2572a0be01f53",
+        "e346c4470ead47605ec458c9e5f174ddbfce8e3418b3eb3bb316ab71c5d3a934",
+        "169e53b2044385931158aea37d2dc4e840ef555baa35599dde50dbef29e6d0cf",
+        "a99f9e06c31dd861c0cd90b8f6cc043deec77e893392cf87d0b541f0f23b3c48"
+      ]
+    },
+    {
+      "case": "C04",
+      "text_chars": 26063,
+      "image_count": 6,
+      "lines": 200,
+      "paper_sha256": "2671bdcf8107fb2fb3ce374f36606114d16add8bb90a11843c9584d01673ddbc",
+      "image_sha256": [
+        "0f42fd86d4f6126b2e4d752b9c14ce32fbdc2ffcb1d6b47b0e6cad7f85ac7fa2",
+        "c5be366ee608664cad4f4149357eab339f2a2701cfa1793144c5fd3c5889a12b",
+        "06b3826dc7b0fd97c963ab83305381a4e023216fd1a9a1ef7197026d1a8641c4",
+        "b89425d2b7bd202ff21cc9897f4e88bc1cd7a955a2eafa34eb49133b2f273c19",
+        "3636d87881623f8913cabc73d444aa2bb385fb6459277000918623169b20bdaa",
+        "1ce3902fd534cda84197ab96a8f8a0e20e4d2907621a90c0ea2e73d17aed3dd4"
+      ]
+    },
+    {
+      "case": "C05",
+      "text_chars": 39158,
+      "image_count": 9,
+      "lines": 296,
+      "paper_sha256": "7dc66eb080099ab4f1a5479e110e4ab6aba4ef82c61d0dd44154387c5e2ce14a",
+      "image_sha256": [
+        "e5eb5c79b7798c1314b581cbf9fd2c95d58e224ba8083bf7726198fec0e54e50",
+        "6621b887c7f88f7409bd36422e00e20681fcb8b702a40b9d2e5f5311c6e51fb6",
+        "191c70fc7a6edd81ab357fb9f0bff820f98250fe468289f63149a781cf6a2790",
+        "a320166cb0a9f2444ee316e063693349240d0d98e2fa1ae6a762d8369b7aca3d",
+        "4f00a68cb06eafe27b9e883cbeed4f359ed0b9b023305585b693318a96f13622",
+        "15f79a58ee0b84c235d5f42e89d2d22961b0094dcd7c2b98461d8652ff5eaae5",
+        "7c03c3e2a10c12f1dc64a69d22a7791c3faca0c7d426ec2781c45f7eb0715df8",
+        "743150b7b61ebcb645ef61c836a94c92bb20f2b25dd3296788e37ca0d7cf2cc7",
+        "ba0b18b3147f3a7a853ca8405ea0db35613c8209c2e79ea83558788951c6009e"
+      ]
+    },
+    {
+      "case": "C06",
+      "text_chars": 12346,
+      "image_count": 2,
+      "lines": 50,
+      "paper_sha256": "ba5fa96b27d776d35199fb69085fbe1ac2de8297c37b00cafdd3c8599160d332",
+      "image_sha256": [
+        "8f6e58f51f3d3a8d34ffadccd7efef02d92980faed34f7a0fc6ffeeb0c5f6f09",
+        "f6d5afe96e0f2e3020141a199e4c91725fa765e8d918d3f9bc662cf51274aa00"
+      ]
+    },
+    {
+      "case": "C07",
+      "text_chars": 27632,
+      "image_count": 4,
+      "lines": 235,
+      "paper_sha256": "ad675e9d973827c7bd676e9dd804267ff832e997b0a9dbbec27e93afc46df334",
+      "image_sha256": [
+        "2b4144cf5c7a4e996a9ac28431f4a830a467e9e501bcacb6c6e1a95c888be03a",
+        "50ae410a1f676ef1461d33b8ed60f42a5de1ec37698c5ea7382c054ca82f50fb",
+        "66f7f4c97e7d9fcf73f47b18b0072a7bdd2b23ac0d2a4fae735e888121b1d78a",
+        "442766c472792dc1fcbd3750a4694931f311500f2d2742ffd66a6125fddfb069"
+      ]
+    },
+    {
+      "case": "C08",
+      "text_chars": 36487,
+      "image_count": 4,
+      "lines": 303,
+      "paper_sha256": "8d9f2dcc88e4774e867376614f57ee3e0b106b086d8eb888c19b45289133cf39",
+      "image_sha256": [
+        "572936b0bd477a0758bc30312e0a9c23ada406fbbe7dc9a8c9aff686c302cd67",
+        "9222c45a49a2e17529a69adfc3f65e5e1a0e2e2389b18a949b0dcbf7f62d2673",
+        "56626be7178119f011724398df7bb832a19359b4988bfea93fe5aef72055f27a",
+        "b3c874fb5e501896919f9dbc8eeb69d9ef1c3ace95fdb93a0686a8e0d2acce3a"
+      ]
+    }
+  ]
+}

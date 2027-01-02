@@ -43,3 +43,9 @@ python tests/v21_release_smoke.py
 See [V2.3 protocol](../../docs/v23-audit.md) for a paired model evaluation
 on a frozen SPOT revision. Model comparison is pending; no claim of superiority
 or automated scientific certification.
+
+## Real-paper model pilot (checkpointed)
+
+See [SPOT blind pilot protocol](spot-pilot/README.md). The eight-paper sample,
+frozen prompt and scorer are prepared; independent Astra predictions and
+blind adjudication must be complete before reporting model-quality metrics.
