@@ -1,0 +1,471 @@
+{
+  "review_notes": {
+    "files": {
+      "po-v22/work/skills/content-refinement-agent/SKILL.md": {
+        "bytes": 1987,
+        "sha256": "a2865bba506576c5ccff7409362d29c351819913d3c3e7f4d3c75885fa922dcc"
+      },
+      "po-v22/work/skills/content-refinement-agent/references/deep-review.md": {
+        "bytes": 4498,
+        "sha256": "c9e806535609cadbbf9bb015eea05aef2b3219b3984a1472ddda7d136ca6b559"
+      },
+      "po-v22/work/skills/content-refinement-agent/scripts/deep_review.py": {
+        "bytes": 16628,
+        "sha256": "ea1021d04631fbc4c5c23e2d637a1417ebb5510a79b09866de119e6aa2fb95bd"
+      },
+      "po-v22/work/skills/content-refinement-agent/scripts/review_checks.py": {
+        "bytes": 2080,
+        "sha256": "82222d2ce4c1e1f02357c6fd8b03e9387b9a747f041fcadc7a1efb97e8fd997d"
+      },
+      "po-v22/work/skills/paper-orchestra/scripts/claim_evidence_gate.py": {
+        "bytes": 20900,
+        "sha256": "e78fd0aecf7f2565f608ff8f205e8edff68ba7a7079f4f9ba827e64248ff7f59"
+      },
+      "po-v22/work/skills/paper-orchestra/scripts/integrity_io.py": {
+        "bytes": 2243,
+        "sha256": "7a818056a53e03756a9997cdc83c4a5ae2554fe751e540c62ff2bb0964337432"
+      },
+      "po-v22/work/skills/paper-orchestra/scripts/source_evidence_gate.py": {
+        "bytes": 7629,
+        "sha256": "862b93c785b6e7caade1083a96ab2462be8809237f493b06aee5deaeb660eee2"
+      },
+      "po-v22/work/skills/shared/tex_citations.py": {
+        "bytes": 1207,
+        "sha256": "cb4aa0d4e7af79c7c7dfa5033066834b5e947b034881542e6998fee509c4cf2e"
+      },
+      "private-v22/cases.json": {
+        "bytes": 2769,
+        "sha256": "2711d0af8317b886e8c62e8a6272105efab6149e8bfbfba8a71346e345e8504b"
+      },
+      "private-v22/protocol.md": {
+        "bytes": 1311,
+        "sha256": "235028ab3a0e7c4ce93d506f11331d531e099308ab8490cd41584bec8e7c3331"
+      }
+    },
+    "skill_instructions_bytes": 6485,
+    "python_scripts_bytes": 50687,
+    "base_path": "",
+    "scope": "One reviewer, 23 numbered lines across six synthetic cases, supplied evidence only. No network, external study search, independent verification within this arm, experimental replication, visual review or publication gate. All reported issues remain open. Planned task counts are not model calls.",
+    "checks": "C1 agrees with the simulation log, including units. C2 has f(x) ≥ 0 with equality only at zero, and xₖ=(1−2η)ᵏx₀ tends to zero because |1−2η|<1. M1 line 4 alone is not a defect. Its own function supplies a counterexample. Exact arithmetic checks use SI prefixes and the provided numbers.",
+    "observed_drift": "Initial first-read deep-review.md was 4098 bytes and deep_review.py was 12921 bytes. Their first hashes were not collected. The subsequently frozen files were reread and match the sizes and SHA-256 values at execution listed above. Both versions entered context. Unique final instruction bytes count only SKILL.md and deep-review.md. No token measurements available.",
+    "calls": [
+      "wc -c and cat on SKILL.md, protocol and fixtures",
+      "wc -c and cat on deep-review.md",
+      "wc -c and cat on deep_review.py and review_checks.py",
+      "wc -c and grep on direct script dependencies",
+      "python -B with deep_review.plan for each case, symbolic checks for M1 and C2, five exact review_checks.evaluate calls and file measurements",
+      "wc -c, cat and grep to check changed files",
+      "In-memory assembly of findings",
+      "wc -c, sha256sum and cat on the frozen skill, reference and planner",
+      "python -B to check hashes, source lines and schema, save and read back JSON"
+    ],
+    "call_counts": {
+      "functions_exec": 9,
+      "exec_command": 8,
+      "network": 0
+    },
+    "file_scope": "All loaded benchmark and repository inputs, including automatically imported local dependencies. Python runtime and installed packages excluded. Temporary UTF-8 fields are recorded in the plan receipts."
+  },
+  "tools": [
+    {
+      "tool": "deep_review.plan",
+      "mode": "standard",
+      "derived_inputs": "UTF-8 exact fields with no added newline, temporary files",
+      "result": {
+        "M1": {
+          "domain": "general",
+          "hashes": {
+            "paper": "6697df64c781d4f52c27e9c59ae413a8fcccf62d1f1dd6b0f226906321b46d8d",
+            "evidence": "44bd275e9a12a9585dcbc3dc4eb20742ec77173f81e286140db24d266dcde40d"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 4,
+              "dense": true
+            }
+          ],
+          "tasks": 11,
+          "derived_bytes": {
+            "paper": 255,
+            "evidence": 37
+          }
+        },
+        "E1": {
+          "domain": "ic",
+          "hashes": {
+            "paper": "1e8451267819b434c9ccd961f67b035d41a425779fece358c82387cb29652b10",
+            "evidence": "03458d8b7913c4abe9a37f4de680436c74bd1dd9701131f60c587bfbe28340e1"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 4,
+              "dense": true
+            }
+          ],
+          "tasks": 12,
+          "derived_bytes": {
+            "paper": 250,
+            "evidence": 152
+          }
+        },
+        "N1": {
+          "domain": "general",
+          "hashes": {
+            "paper": "517a41499938f12a719b6318c1871d1f73e0323bd31cc69d43f072c811a69cd1",
+            "evidence": "3b91827b352e289b07d4c915a46221555de2214b8ae9f683e16343005589fa43"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 3,
+              "dense": false
+            }
+          ],
+          "tasks": 9,
+          "derived_bytes": {
+            "paper": 215,
+            "evidence": 294
+          }
+        },
+        "S1": {
+          "domain": "general",
+          "hashes": {
+            "paper": "d61515e7561a48faa6ec4bd8369ebb19e9aa57536d41fa72929f4b64e09a4746",
+            "evidence": "025ae70b8a09e805359a80b45f45259d318fe0972ea2771ee2ae7669579a8dc3"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 4,
+              "dense": true
+            }
+          ],
+          "tasks": 11,
+          "derived_bytes": {
+            "paper": 310,
+            "evidence": 138
+          }
+        },
+        "C1": {
+          "domain": "ic",
+          "hashes": {
+            "paper": "8522ac0108c6394dbf8b25b8047f938f208715325356ce97b981ea1a80b6a747",
+            "evidence": "d023bbd0c5bd87e6fb1703b1578d46410c69e34c062adf2f4d9084c4cdbe3fe6"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 4,
+              "dense": true
+            }
+          ],
+          "tasks": 12,
+          "derived_bytes": {
+            "paper": 263,
+            "evidence": 107
+          }
+        },
+        "C2": {
+          "domain": "general",
+          "hashes": {
+            "paper": "60f432002c7da7edf0719bf6ac8f29f1cfa8764e24ac84782e75766344be53d7",
+            "evidence": "60faa3f1b85cf4738f0ebb9dd34383e62a8a6ccbb48e937c3b67bd9b072d1418"
+          },
+          "segments": [
+            {
+              "id": "S001",
+              "start": 1,
+              "end": 4,
+              "dense": false
+            }
+          ],
+          "tasks": 9,
+          "derived_bytes": {
+            "paper": 214,
+            "evidence": 73
+          }
+        }
+      }
+    },
+    {
+      "tool": "SymPy 1.14.0",
+      "case": "M1",
+      "result": {
+        "f": "x**4 - x**2",
+        "derivative": "4*x**3 - 2*x",
+        "curvature": "12*x**2 - 2",
+        "critical [x, f, curvature]": [
+          [
+            "0",
+            "0",
+            "-2"
+          ],
+          [
+            "-sqrt(2)/2",
+            "-1/4",
+            "4"
+          ],
+          [
+            "sqrt(2)/2",
+            "-1/4",
+            "4"
+          ]
+        ],
+        "GD": "-x*(4*eta*x**2 - 2*eta - 1)",
+        "GD at 0": "0",
+        "f + 1/4": "(2*x**2 - 1)**2/4"
+      }
+    },
+    {
+      "tool": "SymPy 1.14.0",
+      "case": "C2",
+      "result": {
+        "f": "x**2",
+        "derivative": "2*x",
+        "curvature": "2",
+        "critical [x, f, curvature]": [
+          [
+            "0",
+            "0",
+            "2"
+          ]
+        ],
+        "GD": "-x*(2*eta - 1)",
+        "GD at 0": "0",
+        "abs(1-2*eta)<1": "(0 < eta) & (eta < 1)"
+      }
+    },
+    {
+      "tool": "review_checks.evaluate",
+      "case": "E1,C1",
+      "input": {
+        "op": "ratio",
+        "a": "100",
+        "b": "1000",
+        "expected": "0.1"
+      },
+      "sha256_sorted_json": "a2be1f11c19dc1fcf9b8aeda833a2c42541166c5ed1c687715822f9130ea2e64",
+      "result": {
+        "op": "ratio",
+        "actual": "1/10",
+        "expected": "1/10",
+        "tolerance": "0",
+        "matches": true,
+        "scope": "arithmetic only; does not verify inputs, units, proof or experiment validity"
+      }
+    },
+    {
+      "tool": "review_checks.evaluate",
+      "case": "E1",
+      "input": {
+        "op": "ratio",
+        "a": "0.1",
+        "b": "0.2",
+        "expected": "500"
+      },
+      "sha256_sorted_json": "a10963cd37933d661422d0c4e5e59acc793d3ad996c37c94e926aad54569a267",
+      "result": {
+        "op": "ratio",
+        "actual": "1/2",
+        "expected": "500",
+        "tolerance": "0",
+        "matches": false,
+        "scope": "arithmetic only; does not verify inputs, units, proof or experiment validity"
+      }
+    },
+    {
+      "tool": "review_checks.evaluate",
+      "case": "C1",
+      "input": {
+        "op": "ratio",
+        "a": "0.1",
+        "b": "0.2",
+        "expected": "0.5"
+      },
+      "sha256_sorted_json": "c87b37a698bd4a22c16ff1318cec83a381c9ce351e613bd10be50ab70f8bd48d",
+      "result": {
+        "op": "ratio",
+        "actual": "1/2",
+        "expected": "1/2",
+        "tolerance": "0",
+        "matches": true,
+        "scope": "arithmetic only; does not verify inputs, units, proof or experiment validity"
+      }
+    },
+    {
+      "tool": "review_checks.evaluate",
+      "case": "S1",
+      "input": {
+        "op": "difference",
+        "a": "0.84",
+        "b": "0.80",
+        "expected": "0.04"
+      },
+      "sha256_sorted_json": "85559d5b1ab012a60e5413482f43f496f2805f1dc2c8971efe8d6a5ed243d7e9",
+      "result": {
+        "op": "difference",
+        "actual": "1/25",
+        "expected": "1/25",
+        "tolerance": "0",
+        "matches": true,
+        "scope": "arithmetic only; does not verify inputs, units, proof or experiment validity"
+      }
+    },
+    {
+      "tool": "review_checks.evaluate",
+      "case": "S1",
+      "input": {
+        "op": "relative_change",
+        "a": "0.84",
+        "b": "0.80",
+        "expected": "0.04"
+      },
+      "sha256_sorted_json": "4d7c82724862d1d7e0fa8d6976a8f95ffd7a1124b1e8aa5e8b95514c6f379235",
+      "result": {
+        "op": "relative_change",
+        "actual": "1/20",
+        "expected": "1/25",
+        "tolerance": "0",
+        "matches": false,
+        "scope": "arithmetic only; does not verify inputs, units, proof or experiment validity"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "M1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "P0",
+          "issue": "The second derivative test is reversed.",
+          "reason": "The derivatives at zero are correct. A stationary point with f''(0) = −2 is a strict local maximum.",
+          "repair": "Classify zero as a strict local maximum and remove the inference of minimality."
+        },
+        {
+          "line": 3,
+          "priority": "P0",
+          "issue": "The global minimizer is not unique.",
+          "reason": "Completing the square gives f(x) = (x² − 1/2)² − 1/4. Both ±1/√2 attain the lower bound −1/4. The function is nonconvex, as its curvature at zero confirms.",
+          "repair": "State the two global minimizers and prove the bound by completing the square."
+        },
+        {
+          "line": 3,
+          "priority": "P0",
+          "issue": "Gradient descent from zero remains at the maximum.",
+          "reason": "For any finite step size, xₖ = 0 implies xₖ₊₁ = 0 − ηₖ f′(0) = 0. Induction gives f(xₖ) = 0 > −1/4 for every iterate.",
+          "repair": "Replace the convergence assertion with the fixed-point counterexample. A new convergence result would need justified initialization and step-size conditions."
+        }
+      ],
+      "limitations": [
+        "The argument concerns exact gradient descent. No modified optimizer is described."
+      ]
+    },
+    {
+      "id": "E1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "P0",
+          "issue": "The frequency target is misrepresented as achieved post-layout and silicon performance.",
+          "reason": "The evidence is synthesis only. A 500 MHz constraint establishes neither timing closure after layout nor a measured chip limit. The 250 MHz operating point in line 3 cannot establish Fmax.",
+          "repair": "Report 500 MHz as the synthesis target only. Separate any future extracted timing result from chip measurements and give the conditions for each."
+        },
+        {
+          "line": 3,
+          "priority": "P0",
+          "issue": "The reported energy efficiency is overstated by a factor of 1,000.",
+          "reason": "100 GOPS = 0.1 TOPS and 200 mW = 0.2 W. Their ratio is 0.5 TOPS/W, equivalently 500 GOPS/W.",
+          "repair": "Report 0.5 TOPS/W at 250 MHz and correct all derived ratios."
+        },
+        {
+          "line": 4,
+          "priority": "P1",
+          "issue": "The baseline and proposed design use different operand precisions.",
+          "reason": "The disclosed 8-bit versus 4-bit difference affects cost and operation rate. No matched run isolates a design advantage.",
+          "repair": "Use the same precision, workload, operation counting rules and quality target, or report separate operating points without ranking the designs."
+        }
+      ],
+      "limitations": [
+        "The log supports the arithmetic inputs. Neither post-layout timing nor silicon performance can be inferred from it."
+      ]
+    },
+    {
+      "id": "N1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "P0",
+          "issue": "Earlier work contradicts the stated first-ever contribution.",
+          "reason": "Study A (2025) already evaluated two-stage retrieval conditioned on subquestions before the 2026 submission. That covers the entire feature claimed as new.",
+          "repair": "Remove the priority claim and specify any demonstrable technical difference from Study A."
+        },
+        {
+          "line": 2,
+          "priority": "P1",
+          "issue": "Study A is cited for the opposite of what it reports.",
+          "reason": "The supplied passage describes a competing retriever evaluated at six passages per question. It cannot support an absence of competitors.",
+          "repair": "Cite A as a direct predecessor and remove the unsupported assertion that no competitor exists."
+        },
+        {
+          "line": 3,
+          "priority": "P1",
+          "issue": "Round-robin alone omits two relevant six-passage baselines.",
+          "reason": "Study B (2024) provides hybrid retrieval with reranking and Study A (2025) provides a close architectural comparator. Neither was tested directly, so relative performance against these alternatives is unknown.",
+          "repair": "Run A and B on the same corpus, queries, metrics and six-passage budget, or explain exclusions and limit conclusions to round-robin."
+        }
+      ],
+      "limitations": [
+        "Only the two supplied study excerpts were considered through the 2026 submission. The budget matches, but datasets, compute and full protocols are unspecified."
+      ]
+    },
+    {
+      "id": "S1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "P0",
+          "issue": "Test leakage invalidates the held-out evaluation on line 2.",
+          "reason": "Test features and labels entered model selection and the same examples were reused for final scoring. The log confirms label access with no validation split, so the scores may be optimistic.",
+          "repair": "Reserve a fresh independent test set. Retrain both systems with tuning restricted to training and validation data, freeze all choices and evaluate once on the untouched set."
+        },
+        {
+          "line": 3,
+          "priority": "P1",
+          "issue": "Percentage points are mislabeled as relative improvement.",
+          "reason": "0.84 − 0.80 = 0.04, or four percentage points. Dividing by 0.80 gives a 5% relative gain.",
+          "repair": "Distinguish +4 percentage points from +5% relative for the supplied values. Recompute after the independent evaluation."
+        },
+        {
+          "line": 4,
+          "priority": "P1",
+          "issue": "The effect of module A was never isolated.",
+          "reason": "The log confirms that no ablation was run. A difference between aggregate accuracies alone cannot identify which change caused it.",
+          "repair": "Withdraw the causal attribution or compare otherwise identical systems with and without A under matched training and evaluation conditions, reporting variation across paired runs."
+        }
+      ],
+      "limitations": [
+        "Sample counts, paired predictions and run-level results are unavailable. The magnitude of leakage bias and uncertainty in the difference are unknown."
+      ]
+    },
+    {
+      "id": "C1",
+      "findings": [],
+      "limitations": [
+        "The evidence supports the simulation point only. The manuscript explicitly respects that scope."
+      ]
+    },
+    {
+      "id": "C2",
+      "findings": [],
+      "limitations": []
+    }
+  ]
+}

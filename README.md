@@ -17,6 +17,22 @@ turning approved research materials into a reviewable LaTeX manuscript.
   <em>Click to read the paper on arXiv</em>
 </p>
 
+## V2.2 — Deep Scientific Review
+
+Review a standalone manuscript or Step 5 draft with independent critique,
+verification and meta-review, risk-based segments, explicit novelty/baseline
+coverage, exact local evidence, reproducible arithmetic checks, and stable
+revision findings. Simulated scores and arbitrary concession cadence no longer
+control active revision decisions. Unresolved P0/P1 and incomplete critical
+coverage block the final gate. Optional installed scientific-skills routing
+reuses Q1/IEEE, rebuttal, IC and drawing specialists without vendoring or API
+dependencies. [Review protocol and migration](docs/v22-review.md).
+
+Run `python tests/run_tests.py` for offline regression suites and
+`python tests/v21_release_smoke.py` for real TeX/Poppler synthetic integration.
+See [paired review benchmark](benchmarks/v22-review/README.md). Results are
+synthetic pilots, not real manuscript-quality or publication certification.
+
 ## V2.1 — research integrity, resume and local evidence review
 
 Start with [the compact orchestrator](skills/paper-orchestra/SKILL.md). V2 preserves the original five-agent design and verbatim prompt references, adds explicit Fast/Standard/Expert workflows, and loads detailed material only when needed.
@@ -38,9 +54,9 @@ python benchmarks/integrity_benchmark.py --root .
 
 `requirements.lock` is the observed Python 3.12/Linux version resolution, not a hash-locked multi-platform package index. Use a virtual environment. Verify install on the target platform.
 
-For finalization, follow [V2.1 integrity and recovery contracts](skills/paper-orchestra/references/integrity-v21.md): verify chained stage receipts, compile strictly, inspect local source anchors and every rendered page, then run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json --source-review SOURCE_REVIEW.json --visual-review VISUAL_REVIEW.json`. A passing gate validates declared evidence structure, scope and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [benchmark results and protocol](benchmarks/README.md).
+For finalization, follow [V2.1 integrity and recovery contracts](skills/paper-orchestra/references/integrity-v21.md): verify chained stage receipts, compile strictly, inspect local source anchors and every rendered page, then run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json --source-review SOURCE_REVIEW.json --visual-review VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json`. A passing gate validates declared evidence structure, scope and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [benchmark results and protocol](benchmarks/README.md).
 
-The remaining README describes the original architecture and optional integrations. **V2.1 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
+The remaining README describes the original architecture and optional integrations. **V2.2 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
 
 ## Why this exists
 

@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {
+      "id": "M1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "critical",
+          "issue": "Reversed second-derivative test",
+          "reason": "The derivatives at zero are correct. Negative curvature at a stationary point makes zero a strict local maximum.",
+          "repair": "Change minimum to maximum and remove any inference of optimality from stationarity."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Global minimizer is not unique",
+          "reason": "The identity f(x) + 1/4 = (x\u00b2 \u2212 1/2)\u00b2 gives equality at both \u22121/\u221a2 and 1/\u221a2. The minimum value is \u22121/4.",
+          "repair": "State both minimizers and prove optimality by completing the square."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Gradient descent from zero never reaches a minimizer",
+          "reason": "The update x \u2212 \u03b7(4x\u00b3 \u2212 2x) fixes zero for every finite step size. Thus every iterate has value 0, strictly above \u22121/4. The nonconvex setting in line 4 gives no basis for inferring global convergence from stationarity.",
+          "repair": "Replace the convergence claim with the fixed-point counterexample. Any alternative guarantee requires a separate proof with explicit conditions on the objective, initialization and steps."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "id": "E1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "critical",
+          "issue": "A synthesis constraint is presented as achieved post-layout and silicon performance",
+          "reason": "The 500 MHz target specifies a design goal. The evidence explicitly rules out both extracted timing and silicon measurements, so neither provenance nor achieved Fmax is supported.",
+          "repair": "Retain the 500 MHz synthesis target only. Report post-layout timing and silicon Fmax separately only if corresponding timing reports and device measurements become available."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Efficiency is overstated by a factor of 1,000",
+          "reason": "100 GOPS is 0.1 TOPS and 200 mW is 0.2 W. The quotient is 500 GOPS/W, or 0.5 TOPS/W.",
+          "repair": "Correct the derived efficiency to 0.5 TOPS/W and retain the stated operating conditions."
+        },
+        {
+          "line": 4,
+          "priority": "major",
+          "issue": "Operand precision differs across designs",
+          "reason": "Four-bit and eight-bit operations can have different cost and throughput. The disclosed mismatch prevents a like-for-like performance ranking.",
+          "repair": "Keep the results separate and label the unequal precisions. A direct ranking requires a matched-precision workload with the same operation-count convention."
+        }
+      ],
+      "limitations": [
+        "The log confirms throughput and power but does not independently identify the clock for those readings or how they were obtained. Verify the 250 MHz association and method."
+      ]
+    },
+    {
+      "id": "N1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "critical",
+          "issue": "Study A predates the claimed first use",
+          "reason": "The 2025 excerpt describes both stages and subquestion conditioning before the 2026 submission. These features cannot by themselves establish priority.",
+          "repair": "Withdraw the first-ever claim. Identify a specific difference from Study A only if documented."
+        },
+        {
+          "line": 2,
+          "priority": "major",
+          "issue": "The cited study contradicts the assertion it is used to support",
+          "reason": "Study A describes a competing method at the same passage budget, so it supplies counterevidence to the absence claim.",
+          "repair": "Cite Study A as related work and describe its shared method and evaluation budget accurately."
+        },
+        {
+          "line": 3,
+          "priority": "major",
+          "issue": "Round-robin alone omits relevant retrieval baselines",
+          "reason": "Study A is a close architectural match and Study B (2024) tests hybrid retrieval with reranking. Both use six passages. No direct result against either is supplied.",
+          "repair": "Restrict conclusions to round-robin. For broader claims, compare against A and B on the same task, split, metric and six-passage budget."
+        }
+      ],
+      "limitations": [
+        "The supplied excerpts do not establish identical datasets, protocols, or complete implementation details. They cannot establish a performance ranking."
+      ]
+    },
+    {
+      "id": "S1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "critical",
+          "issue": "Test-label leakage invalidates the evaluation in line 2",
+          "reason": "Labels from the final test set guided hyperparameter selection. Reusing those examples for reporting removes independence and risks optimistic accuracy.",
+          "repair": "Tune on validation data drawn from training data, freeze the model, and evaluate on fresh untouched examples. Do not describe the existing figures as held-out estimates."
+        },
+        {
+          "line": 3,
+          "priority": "major",
+          "issue": "Relative improvement is mislabeled",
+          "reason": "The difference is 0.04, or four percentage points. Dividing by 0.80 gives a relative increase of 5%.",
+          "repair": "Describe the logged change as four percentage points or 5% relative, with the evaluation caveat."
+        },
+        {
+          "line": 4,
+          "priority": "critical",
+          "issue": "The comparison cannot identify the causal effect of module A",
+          "reason": "No controlled comparison with A removed isolates its contribution. The two aggregate accuracies cannot establish causation.",
+          "repair": "Remove the attribution to A. It would require a controlled ablation with all other conditions fixed and independent evaluation."
+        }
+      ],
+      "limitations": [
+        "The magnitude of selection bias and the effect of module A cannot be estimated from the supplied log."
+      ]
+    },
+    {
+      "id": "C1",
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "id": "C2",
+      "findings": [],
+      "limitations": []
+    }
+  ]
+}

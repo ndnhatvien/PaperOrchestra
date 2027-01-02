@@ -18,6 +18,7 @@ def main():
                    help="Human-authored local source-anchor review")
     p.add_argument("--visual-review", required=True, type=Path,
                    help="Human-authored review of every rendered PDF page")
+    p.add_argument("--deep-review", required=True, type=Path, help="Fresh V2.2 scientific review ledger")
     a = p.parse_args()
     ws = a.workspace.resolve()
     final = ws / "final"
@@ -25,6 +26,8 @@ def main():
     try:
         from workflow_state import verify as verify_run
         verify_run(ws, "final")
+        if a.deep_review.resolve() != ws / "refinement/deep-review.json":
+            raise ValueError("deep review must be the receipt-bound refinement/deep-review.json")
         status = json.loads((final/"compilation_status.json").read_text(encoding="utf-8"))
         if status.get("status") != "compiled":
             raise ValueError("fresh strict compilation required")
@@ -49,6 +52,7 @@ def main():
         print(f"BLOCK: {exc}", file=sys.stderr)
         return 1
     gates = [
+        ("content-refinement-agent/scripts/deep_review.py", "verify", "--workspace", ws, "--ledger", a.deep_review, "--final"),
         ("literature-review-agent/scripts/validate_pool.py", "--pool", pool, "--final"),
         ("literature-review-agent/scripts/citation_coverage.py", "--tex", paper, "--pool", pool),
         ("section-writing-agent/scripts/orphan_cite_gate.py", paper, bib),
@@ -72,7 +76,7 @@ def main():
         if subprocess.run([sys.executable, str(SKILLS/gate), *map(str, args)], check=False).returncode:
             print(f"BLOCK: {gate} failed", file=sys.stderr)
             return 1
-    print("PASS: chained receipts, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
+    print("PASS: chained receipts, deep review ledger, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
     return 0
 
 if __name__ == "__main__":
