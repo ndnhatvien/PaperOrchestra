@@ -25,7 +25,7 @@ REQUIRED_OUTPUTS = {
     "plotting": {"figures/captions.json"},
     "literature": {"citation_pool.json", "refs.bib", "drafts/intro_relwork.tex"},
     "draft": {"drafts/paper.tex"},
-    "refinement": {"final/paper.tex", "refinement/deep-review.json"},
+    "refinement": {"final/paper.tex", "refinement/deep-review.json", "refinement/scientific-audit.json"},
     "final": {"final/paper.pdf", "final/refs.bib", "final/compilation_status.json"},
 }
 MEDIA = {".png", ".pdf", ".jpeg", ".jpg", ".eps"}

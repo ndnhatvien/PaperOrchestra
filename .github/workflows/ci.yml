@@ -1,4 +1,4 @@
-name: V2.2 validation
+name: V2.3 validation
 on:
   push:
     branches: [main]
@@ -22,6 +22,7 @@ jobs:
       - run: python -m compileall -q skills
       - run: python tests/run_tests.py
       - run: python benchmarks/integrity_benchmark.py --root .
+      - run: python benchmarks/v23_audit/benchmark.py
       - name: Install TeX and Poppler
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended latexmk poppler-utils
       - name: Real LaTeX smoke

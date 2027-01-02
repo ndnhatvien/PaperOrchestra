@@ -1,5 +1,7 @@
 # V2.2: Deep Scientific Review
 
+V2.3 extends this historical protocol with a mandatory [scientific audit](v23-audit.md).
+
 This release adapts *ideas* from [ScholarPeer](https://arxiv.org/abs/2601.22638),
 [Google PAT](https://arxiv.org/abs/2606.28277),
 [Google Deep Review](https://research.google/blog/analyzing-technical-documents-with-deep-review/),
@@ -140,13 +142,13 @@ history or authenticate independent humans/models.
 
 Compile final paper before creating final review plan (final/refs.bib is staged
 by compilation); record the refinement receipt (outputs final/paper.tex and
-refinement/deep-review.json), then final receipt and independent human gates:
+refinement/deep-review.json and refinement/scientific-audit.json), then final receipt and independent human gates:
 
 ```bash
 python skills/paper-orchestra/scripts/final_gate.py --workspace workspace \
   --review claim-review.json --source-review source-review.json \
   --visual-review visual-review.json \
-  --deep-review workspace/refinement/deep-review.json
+  --deep-review workspace/refinement/deep-review.json --audit workspace/refinement/scientific-audit.json
 ```
 
 This is a fail-closed structural/evidence gate, not a scientific oracle.

@@ -1,0 +1,9 @@
+{
+  "revision": "0641b6aea2495b7262a349856d24ebeea93a8e58",
+  "source_sha256": "d6963c555d61f528b65f79e72d03477885fd4175ef4489dcc37c1d232e2c2c3e",
+  "papers": 62,
+  "annotations": 68,
+  "image_blocks": 666,
+  "gold_sha256": "102de141122e52ce0c7b483b50a8620454d70c99169b17fcae6686e8b85291b2",
+  "scope": "prepared only; no review predictions or quality scores"
+}
