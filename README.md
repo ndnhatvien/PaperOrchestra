@@ -17,6 +17,13 @@ turning approved research materials into a reviewable LaTeX manuscript.
   <em>Click to read the paper on arXiv</em>
 </p>
 
+## V2.4 — Evidence-Aware Review
+
+Claim-source classification with exact occurrence coverage, source quality
+metadata, untrusted external-review import, compact task routing and mandatory
+evidence ledger. No external proprietary API or automatic truth claim.
+See [V2.4 contract](docs/v24-evidence.md).
+
 ## V2.3 — Independent Scientific Audit
 
 Cross-section quantity and evidence-mode conflicts, declared partition checks,
@@ -64,9 +71,9 @@ python benchmarks/integrity_benchmark.py --root .
 
 `requirements.lock` is the observed Python 3.12/Linux version resolution, not a hash-locked multi-platform package index. Use a virtual environment. Verify install on the target platform.
 
-For finalization, follow [V2.1 integrity and recovery contracts](skills/paper-orchestra/references/integrity-v21.md): verify chained stage receipts, compile strictly, inspect local source anchors and every rendered page, then run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json --source-review SOURCE_REVIEW.json --visual-review VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json --audit workspace/refinement/scientific-audit.json`. A passing gate validates declared evidence structure, scope and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [benchmark results and protocol](benchmarks/README.md).
+For finalization, follow [V2.1 integrity and recovery contracts](skills/paper-orchestra/references/integrity-v21.md): verify chained stage receipts, compile strictly, inspect local source anchors and every rendered page, then run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json --source-review SOURCE_REVIEW.json --visual-review VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json --audit workspace/refinement/scientific-audit.json --evidence-review workspace/refinement/evidence-review.json`. A passing gate validates declared evidence structure, scope and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [benchmark results and protocol](benchmarks/README.md).
 
-The remaining README describes the original architecture and optional integrations. **V2.3 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
+The remaining README describes the original architecture and optional integrations. **V2.4 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
 
 ## Why this exists
 

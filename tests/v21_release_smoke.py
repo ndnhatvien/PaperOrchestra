@@ -16,6 +16,7 @@ import pdf_qa
 sys.path.insert(0, str(ROOT / "skills/content-refinement-agent/scripts"))
 import deep_review
 import scientific_audit
+import evidence_review
 from reportlab.pdfgen import canvas
 
 
@@ -120,6 +121,18 @@ def main():
                  "coverage":[{"segment":seg["id"],"dimensions":sorted(scientific_audit.DIMENSIONS),
                               "state":"checked","reason":"synthetic only","claims":[]} for seg in plan["segments"]]}
         audit_path = store("refinement/scientific-audit.json", audit)
+        ev = {"schema":1,"deep_sha256":digest(deep_path),"paper_sha256":plan["hashes"][plan["paper"]],
+              "detector":"fixture-claim-detector","verifier":"fixture-claim-verifier",
+              "sources":[{"id":"source1","identity":"fixture","paths":["evidence/fixture.pdf"],"citation_keys":["fixture"],
+                          "retraction":"unknown","kind":"unknown"}],
+              "claims":[{"id":"claim1","anchor":{"start":1,"end":1,"excerpt":r"Prior results use a fixture \cite{fixture}."},
+                         "material":True,"reason":"synthetic only","citation_ids":[inv["citations"][0]["id"]],
+                         "facets":{"support":"yes","scope":"matched","strength":"matched","attribution":"matched"},
+                         "verdict":"supported","evidence":[{"source_id":"source1","role":"direct","anchor":anchor.copy(),
+                         "citation_id":inv["citations"][0]["id"],"citation_key":"fixture"}]}],
+              "coverage":[{"id":seg["id"],"state":"checked","reason":"synthetic only",
+                           "claims":["claim1"] if seg["start"]==1 else []} for seg in plan["segments"]]}
+        ev_path = store("refinement/evidence-review.json", ev)
         state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
         state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
         run("workflow_state.py", "verify", "--workspace", ws, "--stage", "final")
@@ -145,7 +158,7 @@ def main():
                           **{k: True for k in pdf_qa.CHECKS}} for p in data["pages"]]}
         visual = store("visual-review.json", vis)
         args = ("--workspace", ws, "--review", review, "--source-review", source_path,
-                "--visual-review", visual, "--deep-review", deep_path, "--audit", audit_path)
+                "--visual-review", visual, "--deep-review", deep_path, "--audit", audit_path, "--evidence-review", ev_path)
         observations = []
 
         def paired(case, expected):
@@ -160,6 +173,8 @@ def main():
                     old_args += ["--deep-review", str(deep_path)]
                 if "--audit" in old.read_text():
                     old_args += ["--audit", str(audit_path)]
+                if "--evidence-review" in old.read_text():
+                    old_args += ["--evidence-review", str(ev_path)]
                 previous = subprocess.run(old_args, capture_output=True, text=True, timeout=180)
                 row["baseline_exit"] = previous.returncode
             observations.append(row)
@@ -199,11 +214,13 @@ def main():
             # Fresh receipts isolate semantic contract failure from stale hash failure.
             store("refinement/deep-review.json", altered)
             store("refinement/scientific-audit.json", {**audit,"review_sha256":digest(deep_path)})
+            store("refinement/evidence-review.json", {**ev,"deep_sha256":digest(deep_path)})
             state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
             state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
             paired(name, expected)
             store("refinement/deep-review.json", ledger)
             store("refinement/scientific-audit.json", audit)
+            store("refinement/evidence-review.json", ev)
             state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
             state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
 
@@ -244,6 +261,29 @@ def main():
         altered = copy.deepcopy(audit)
         altered["review_sha256"] = "0"*64
         audit_case("scientific_audit_stale_review", altered)
+        def evidence_case(name, altered):
+            store("refinement/evidence-review.json", altered)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+            paired(name, 1)
+            store("refinement/evidence-review.json", ev)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+
+        altered = copy.deepcopy(ev)
+        altered["claims"][0]["facets"]["strength"] = "weaker"
+        altered["claims"][0]["verdict"] = "overstated"
+        evidence_case("claim_overstatement", altered)
+        altered = copy.deepcopy(ev)
+        altered["claims"][0]["citation_ids"] = []
+        altered["claims"][0]["evidence"][0].pop("citation_id")
+        evidence_case("unreviewed_citation_occurrence", altered)
+        altered = copy.deepcopy(ev)
+        altered["deep_sha256"] = "0"*64
+        evidence_case("stale_evidence_review", altered)
+        altered = copy.deepcopy(ev)
+        altered["verifier"] = altered["detector"]
+        evidence_case("evidence_self_verification", altered)
         result = {"scope": "paired synthetic gate behavior, not LLM quality or author approval",
                   "pdf_mode": "reportlab_fixture" if cfg.fixture_pdf else "real_tex",
                   "cases": observations}

@@ -1,4 +1,4 @@
-name: V2.3 validation
+name: V2.4 validation
 on:
   push:
     branches: [main]

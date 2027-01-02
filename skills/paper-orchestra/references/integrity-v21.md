@@ -28,7 +28,7 @@ python skills/paper-orchestra/scripts/workflow_state.py record --workspace works
 | plotting | outline | figures/captions.json and all figure files |
 | literature | outline | citation_pool.json, refs.bib, drafts/intro_relwork.tex |
 | draft | plotting + literature | drafts/paper.tex |
-| refinement | draft | final/paper.tex, refinement/deep-review.json, refinement/scientific-audit.json (V2.3) |
+| refinement | draft | final/paper.tex, refinement/deep-review.json, refinement/scientific-audit.json, refinement/evidence-review.json (V2.4) |
 | final | refinement | final/paper.pdf, final/refs.bib, final/compilation_status.json |
 
 Plotting without figures may use `record --stage plotting --skip-plotting
@@ -139,7 +139,7 @@ Do not edit the PDF to bypass the source. PDF prep is not visual review.
 ## 4. Final gate
 
 ```bash
-python skills/paper-orchestra/scripts/final_gate.py --workspace workspace --review HUMAN_CLAIM_REVIEW.json --source-review HUMAN_SOURCE_REVIEW.json --visual-review HUMAN_VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json --audit workspace/refinement/scientific-audit.json
+python skills/paper-orchestra/scripts/final_gate.py --workspace workspace --review HUMAN_CLAIM_REVIEW.json --source-review HUMAN_SOURCE_REVIEW.json --visual-review HUMAN_VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json --audit workspace/refinement/scientific-audit.json --evidence-review workspace/refinement/evidence-review.json
 ```
 
 All inputs are required for V2.1 final readiness. No draft-only waiver marks a
