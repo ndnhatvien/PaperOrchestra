@@ -17,14 +17,16 @@ turning approved research materials into a reviewable LaTeX manuscript.
   <em>Click to read the paper on arXiv</em>
 </p>
 
-## V2.0 — research integrity and engineering review
+## V2.1 — research integrity, resume and local evidence review
 
 Start with [the compact orchestrator](skills/paper-orchestra/SKILL.md). V2 preserves the original five-agent design and verbatim prompt references, adds explicit Fast/Standard/Expert workflows, and loads detailed material only when needed.
 
 - **Evidence first:** claim reports with source context, human-reviewed evidence ledger, strict final gate, citation identity/coverage checks, typed reviewer scores and critical-findings guard.
 - **Engineering:** unit-aware EDA parser, target-clock vs Fmax distinction, valid ECDF/Pareto and engineering domain review for IC/VLSI and 6G. Math lint is structural, not a proof verifier.
 - **Privacy:** aggregator scans only explicitly scoped roots; exact file approval, local best-effort redaction and human review before model use. No secrets are saved by setup. External services are optional and require authorization for sensitive materials.
-- **Reliability:** fresh isolated compilation staging, strict unresolved-citation checking, SHA-256 stage checkpoints, version-pinned dependency snapshot and CI.
+- **Reliability:** fresh isolated compilation staging, strict unresolved-citation checking, dependency-aware SHA-256 stage receipts, version-pinned dependency snapshot and CI.
+- **Source evidence:** each citation occurrence and extracted numeric claim requires reviewer-confirmed local source excerpts with exact PDF page or text-line anchors.
+- **Visual QA:** render and verify every page of the final PDF using Poppler; human page checklist is bound to the exact artifact. Repair the authoritative LaTeX, not the exported PDF.
 - **Optional specialist handoff:** use installed scientific-skills reviewers/drawing skills only with user permission.
 
 ```bash
@@ -36,9 +38,9 @@ python benchmarks/integrity_benchmark.py --root .
 
 `requirements.lock` is the observed Python 3.12/Linux version resolution, not a hash-locked multi-platform package index. Use a virtual environment. Verify install on the target platform.
 
-For finalization, compile with `python skills/paper-orchestra/scripts/compile_paper.py --workspace workspace`, review the actual manuscript/evidence with the researcher, and run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json`. A passing gate validates structure and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [evidence ledger](skills/paper-orchestra/references/evidence-ledger.md) and [benchmark results and protocol](benchmarks/README.md).
+For finalization, follow [V2.1 integrity and recovery contracts](skills/paper-orchestra/references/integrity-v21.md): verify chained stage receipts, compile strictly, inspect local source anchors and every rendered page, then run `final_gate.py --workspace workspace --review HUMAN_REVIEW.json --source-review SOURCE_REVIEW.json --visual-review VISUAL_REVIEW.json`. A passing gate validates declared evidence structure, scope and freshness only; no automatic assurance of research correctness, venue compliance or journal acceptance. See [benchmark results and protocol](benchmarks/README.md).
 
-The remaining README describes the original architecture and optional integrations. **V2 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
+The remaining README describes the original architecture and optional integrations. **V2.1 SKILL.md and evidence/privacy contracts override historical guidance** (global caches, permissive WARN gates, raw log uploads, floor rounding, and legacy setup). Never invoke global scan or send raw cache content to a model without explicit approval.
 
 ## Why this exists
 

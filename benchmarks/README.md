@@ -1,4 +1,42 @@
-# V2 validation and benchmark
+# V2.1 validation and benchmark
+
+## V2.1 paired release-gate pilot (2027-01-02)
+
+Base V2 main commit `d7f337ee70c8707cf001bbdde07b0286ce0c7bf9`.
+All 202 non-binary snapshot files verified against Git blob hashes; the nine
+unchanged PDF/PNG example assets were not downloaded for this test. Same
+synthetic two-page ReportLab PDF, local two-page evidence PDF, citations,
+review fixtures and eight adversarial case expectations for both versions.
+Real Poppler renders and extracts text; the compile receipt is deliberately a
+synthetic test fixture (NOT an actual LaTeX compilation or human approval).
+
+| Metric | V2 | V2.1 |
+|---|---:|---:|
+| Correct final-gate responses to 8 targeted cases | 2/8 | 8/8 |
+| Existing integrity benchmark | 18/18 (previous V2 record) | 18/18 |
+| Additional V2.1 unit cases | — | 15/15 |
+| Orchestrator SKILL.md bytes | 4,670 | 4,576 |
+
+The cases target **new controls** (wrong evidence PDF page, omitted citation
+occurrence, missing/failed page review, modified page render and stale upstream
+receipt); both accept a valid fixture and reject a stale manuscript. This is not
+a representative quality benchmark or an evaluation of model writing, and the
+new gate deliberately changes the final approval contract. See
+`v21-gates.json` for exact paired exit codes.
+
+```bash
+python tests/run_tests.py
+python benchmarks/integrity_benchmark.py --root .
+python tests/v21_release_smoke.py --fixture-pdf --baseline-root /path/to/v2 --out /tmp/v21-gates.json
+python tests/v21_release_smoke.py  # actual TeX + Poppler; requires installed TeX formats
+```
+
+The real TeX smoke was attempted on both V2 and V2.1; local pdflatex could not
+find pdflatex.fmt. The local fixture-based PDF/Poppler run passed; actual LaTeX
+compilation is blocked in this runtime, not claimed as verified. CI installs
+TeX and Poppler and runs both real smoke tests. The 2% entry-point byte reduction
+is a file-size measurement, not a measured token reduction; new reference
+material is loaded only on recovery/finalization. No paid API or LLM calls.
 
 ## Completed offline integrity benchmark (2027-01-01)
 

@@ -14,11 +14,17 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workspace", required=True, type=Path)
     p.add_argument("--review", required=True, type=Path, help="Human-authored claim evidence review")
+    p.add_argument("--source-review", required=True, type=Path,
+                   help="Human-authored local source-anchor review")
+    p.add_argument("--visual-review", required=True, type=Path,
+                   help="Human-authored review of every rendered PDF page")
     a = p.parse_args()
     ws = a.workspace.resolve()
     final = ws / "final"
     paper, bib, pool = final/"paper.tex", final/"refs.bib", ws/"citation_pool.json"
     try:
+        from workflow_state import verify as verify_run
+        verify_run(ws, "final")
         status = json.loads((final/"compilation_status.json").read_text(encoding="utf-8"))
         if status.get("status") != "compiled":
             raise ValueError("fresh strict compilation required")
@@ -52,14 +58,21 @@ def main():
         ("paper-orchestra/scripts/anti_leakage_check.py", paper),
         ("paper-orchestra/scripts/claim_evidence_gate.py", "--paper", paper, "--log", ws/"inputs/experimental_log.md",
          "--out", ws/"final_claim_evidence_report.json", "--strict", "--review", a.review),
+        ("paper-orchestra/scripts/source_evidence_gate.py", "verify", "--workspace", ws,
+         "--review", a.source_review),
+        ("paper-orchestra/scripts/pdf_qa.py", "verify", "--workspace", ws,
+         "--review", a.visual_review),
     ]
+    if r"\includegraphics" in paper.read_text(encoding="utf-8") and not (ws/"figures/captions.json").is_file():
+        print("BLOCK: figure references require captions.json", file=sys.stderr)
+        return 1
     if (ws/"figures/captions.json").is_file():
         gates.append(("plotting-agent/scripts/figure_lint.py","--figures",ws/"figures","--paper",paper))
     for gate, *args in gates:
         if subprocess.run([sys.executable, str(SKILLS/gate), *map(str, args)], check=False).returncode:
             print(f"BLOCK: {gate} failed", file=sys.stderr)
             return 1
-    print("PASS: final integrity checks and human ledger match. Venue compliance and author submission decision remain human responsibilities.")
+    print("PASS: chained receipts, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
     return 0
 
 if __name__ == "__main__":

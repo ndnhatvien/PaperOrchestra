@@ -1,6 +1,6 @@
 # Detailed legacy workflow (retained reference)
 
-V2 SKILL.md is authoritative for privacy, strict verification, evidence, context budgets and revised CLI contracts. Load only the relevant section; legacy prompts and professional procedures are retained.
+V2.1 SKILL.md and [integrity-v21.md](integrity-v21.md) are authoritative for privacy, chained stage receipts, strict verification, source anchors, visual QA, context budgets and revised CLI contracts. Load only the relevant section; legacy prompts and professional procedures are retained.
 
 
 # paper-orchestra (Orchestrator)

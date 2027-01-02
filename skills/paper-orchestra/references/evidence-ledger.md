@@ -1,5 +1,7 @@
 # Claim–evidence ledger V2
 
+V2.1 additionally requires local source-anchor and rendered-page reviews for the exact final manuscript. See [integrity-v21.md](integrity-v21.md); this V2 quantitative ledger remains required and does not substitute for either new review.
+
 The extraction gate is a heuristic, not exhaustive or proof of a claim. It recognizes selected numeric claims, including common engineering units; same-metric/unit exact matches are **candidate matches**. Attribution and missing evidence remain unresolved. Tables, derived numbers, methods, uncertainty, and unextracted claims require human examination.
 
 Run claim_evidence_gate.py against final/paper.tex and inputs/experimental_log.md. The report has exact text SHA-256, stable claim IDs, section, value, contextual and candidate source snippet/line. The researcher checks the paper **and full primary evidence**. Each claim entry must be supported by source file or verified primary URL, page/table/line locator, metric, unit, conditions, exact observed value or reproducible derivation; use "dimensionless" or "not applicable" only when genuine. Remove or qualify unsupported claims and regenerate the report. Do not generate or fake human approval.
