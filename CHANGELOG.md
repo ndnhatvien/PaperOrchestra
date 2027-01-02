@@ -1,3 +1,11 @@
+## V2.3.0 — Independent Scientific Audit
+
+- Add receipt-bound cross-section audit; independent criticality must account for every reproducible candidate. No score overrides.
+- Exact bounded polynomial checks; counterexamples are domain-checked and no finite sample certifies an identity.
+- Optional physical-page PDF notes and cross-model disagreement reporting.
+- Offline SPOT corpus preparation and one-to-one external adjudication scoring; no dataset or API calls in CI.
+- Keep installed scientific-skills routing and previous strict human evidence gates.
+
 ## V2.2.0 — Deep Scientific Review
 
 - Active refinement uses independent issue verification and stable, evidence-linked closure, not score-based acceptance or arbitrary concession delays. Legacy scripts retained for historical replay.

@@ -19,6 +19,7 @@ def main():
     p.add_argument("--visual-review", required=True, type=Path,
                    help="Human-authored review of every rendered PDF page")
     p.add_argument("--deep-review", required=True, type=Path, help="Fresh V2.2 scientific review ledger")
+    p.add_argument("--audit", required=True, type=Path, help="Fresh V2.3 scientific audit ledger")
     a = p.parse_args()
     ws = a.workspace.resolve()
     final = ws / "final"
@@ -28,6 +29,8 @@ def main():
         verify_run(ws, "final")
         if a.deep_review.resolve() != ws / "refinement/deep-review.json":
             raise ValueError("deep review must be the receipt-bound refinement/deep-review.json")
+        if a.audit.resolve() != ws / "refinement/scientific-audit.json":
+            raise ValueError("audit must be receipt-bound refinement/scientific-audit.json")
         status = json.loads((final/"compilation_status.json").read_text(encoding="utf-8"))
         if status.get("status") != "compiled":
             raise ValueError("fresh strict compilation required")
@@ -52,6 +55,7 @@ def main():
         print(f"BLOCK: {exc}", file=sys.stderr)
         return 1
     gates = [
+        ("content-refinement-agent/scripts/scientific_audit.py", "--workspace", ws, "--deep-review", a.deep_review, "--audit", a.audit, "--final"),
         ("content-refinement-agent/scripts/deep_review.py", "verify", "--workspace", ws, "--ledger", a.deep_review, "--final"),
         ("literature-review-agent/scripts/validate_pool.py", "--pool", pool, "--final"),
         ("literature-review-agent/scripts/citation_coverage.py", "--tex", paper, "--pool", pool),
@@ -76,7 +80,7 @@ def main():
         if subprocess.run([sys.executable, str(SKILLS/gate), *map(str, args)], check=False).returncode:
             print(f"BLOCK: {gate} failed", file=sys.stderr)
             return 1
-    print("PASS: chained receipts, deep review ledger, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
+    print("PASS: chained receipts, scientific audit, deep review ledger, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
     return 0
 
 if __name__ == "__main__":

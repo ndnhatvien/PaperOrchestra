@@ -15,6 +15,7 @@ import source_evidence_gate as evidence
 import pdf_qa
 sys.path.insert(0, str(ROOT / "skills/content-refinement-agent/scripts"))
 import deep_review
+import scientific_audit
 from reportlab.pdfgen import canvas
 
 
@@ -113,6 +114,12 @@ def main():
         ledger = {"schema": 1, "plan": plan, "coverage": coverage, "findings": [],
                   "meta_reviewer": "fixture-meta", "meta_summary": "synthetic-only test"}
         deep_path = store("refinement/deep-review.json", ledger)
+        audit = {"schema":1,"review_sha256":digest(deep_path),"paper_sha256":plan["hashes"][plan["paper"]],
+                 "detector":"fixture-detector","verifier":"fixture-criticality",
+                 "claims":[],"partitions":[],"math":[],"criticality":[],
+                 "coverage":[{"segment":seg["id"],"dimensions":sorted(scientific_audit.DIMENSIONS),
+                              "state":"checked","reason":"synthetic only","claims":[]} for seg in plan["segments"]]}
+        audit_path = store("refinement/scientific-audit.json", audit)
         state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
         state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
         run("workflow_state.py", "verify", "--workspace", ws, "--stage", "final")
@@ -138,7 +145,7 @@ def main():
                           **{k: True for k in pdf_qa.CHECKS}} for p in data["pages"]]}
         visual = store("visual-review.json", vis)
         args = ("--workspace", ws, "--review", review, "--source-review", source_path,
-                "--visual-review", visual, "--deep-review", deep_path)
+                "--visual-review", visual, "--deep-review", deep_path, "--audit", audit_path)
         observations = []
 
         def paired(case, expected):
@@ -149,6 +156,10 @@ def main():
                 old_args = [sys.executable, str(old), "--workspace", str(ws), "--review", str(review)]
                 if "--source-review" in old.read_text():
                     old_args += ["--source-review", str(source_path), "--visual-review", str(visual)]
+                if "--deep-review" in old.read_text():
+                    old_args += ["--deep-review", str(deep_path)]
+                if "--audit" in old.read_text():
+                    old_args += ["--audit", str(audit_path)]
                 previous = subprocess.run(old_args, capture_output=True, text=True, timeout=180)
                 row["baseline_exit"] = previous.returncode
             observations.append(row)
@@ -187,10 +198,12 @@ def main():
         def deep_case(name, altered, expected=1):
             # Fresh receipts isolate semantic contract failure from stale hash failure.
             store("refinement/deep-review.json", altered)
+            store("refinement/scientific-audit.json", {**audit,"review_sha256":digest(deep_path)})
             state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
             state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
             paired(name, expected)
             store("refinement/deep-review.json", ledger)
+            store("refinement/scientific-audit.json", audit)
             state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
             state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
 
@@ -213,6 +226,24 @@ def main():
             "reason":"synthetic test","sources":[],"checks":[]}}]
         altered["overall_score"] = 100
         deep_case("deep_review_p0_score_override", altered)
+        def audit_case(name, altered):
+            store("refinement/scientific-audit.json", altered)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+            paired(name, 1)
+            store("refinement/scientific-audit.json", audit)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+
+        altered = copy.deepcopy(audit)
+        altered["coverage"].pop()
+        audit_case("scientific_audit_omitted_segment", altered)
+        altered = copy.deepcopy(audit)
+        altered["verifier"] = altered["detector"]
+        audit_case("scientific_audit_self_verification", altered)
+        altered = copy.deepcopy(audit)
+        altered["review_sha256"] = "0"*64
+        audit_case("scientific_audit_stale_review", altered)
         result = {"scope": "paired synthetic gate behavior, not LLM quality or author approval",
                   "pdf_mode": "reportlab_fixture" if cfg.fixture_pdf else "real_tex",
                   "cases": observations}

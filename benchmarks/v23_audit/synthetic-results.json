@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "case": "same_condition_mismatch",
+      "expected": "cross_section_conflict",
+      "observed": [
+        "cross_section_conflict"
+      ],
+      "pass": true
+    },
+    {
+      "case": "same_quantity",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "different_conditions",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "unknown_conditions",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "equivalent_time_units",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "inequivalent_time_units",
+      "expected": "cross_section_conflict",
+      "observed": [
+        "cross_section_conflict"
+      ],
+      "pass": true
+    },
+    {
+      "case": "partition_70",
+      "expected": "partition_count_conflict",
+      "observed": [
+        "partition_count_conflict"
+      ],
+      "pass": true
+    },
+    {
+      "case": "partition_80",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "identity",
+      "expected": null,
+      "observed": [],
+      "pass": true
+    },
+    {
+      "case": "false_equality",
+      "expected": "counterexample",
+      "observed": [
+        "counterexample"
+      ],
+      "pass": true
+    },
+    {
+      "case": "sampling_not_proof",
+      "expected": "unverified",
+      "observed": [
+        "unverified"
+      ],
+      "pass": true
+    },
+    {
+      "case": "false_bound",
+      "expected": "counterexample",
+      "observed": [
+        "counterexample"
+      ],
+      "pass": true
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "scope": "synthetic inputs with declared extraction; neither V2.2 model quality nor SPOT review performance"
+}

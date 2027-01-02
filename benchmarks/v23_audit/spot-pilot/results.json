@@ -1,0 +1,443 @@
+{
+  "results": {
+    "V2.2": {
+      "matches": 6,
+      "gold": 9,
+      "predictions": 37,
+      "supported": 36,
+      "unsupported": 1,
+      "inconclusive": 0,
+      "invalid_anchor": 0,
+      "unsupported_P0_P1": 1,
+      "tool_receipts": 13,
+      "precision": 0.16216216216216217,
+      "recall": 0.6666666666666666,
+      "f1": 0.2608695652173913,
+      "judge_supported_fraction": 0.972972972972973,
+      "coverage": {
+        "papers_reported_read": 8,
+        "images_expected": 31,
+        "images_reported_inspected": 31
+      },
+      "supported_not_assigned_gold_match": 30,
+      "self_verification_counts": {
+        "confirmed": 37
+      },
+      "priority_counts": {
+        "P1": 25,
+        "P0": 8,
+        "P2": 4
+      },
+      "method_referenced_markdown_bytes_by_phase": {
+        "initial": 6485,
+        "resumed": 19203
+      },
+      "method_referenced_file_bytes_by_phase": {
+        "initial": 26076,
+        "resumed": 38794
+      }
+    },
+    "V2.3": {
+      "matches": 6,
+      "gold": 9,
+      "predictions": 35,
+      "supported": 35,
+      "unsupported": 0,
+      "inconclusive": 0,
+      "invalid_anchor": 0,
+      "unsupported_P0_P1": 0,
+      "tool_receipts": 13,
+      "precision": 0.17142857142857143,
+      "recall": 0.6666666666666666,
+      "f1": 0.2727272727272727,
+      "judge_supported_fraction": 1.0,
+      "coverage": {
+        "papers_reported_read": 8,
+        "images_expected": 31,
+        "images_reported_inspected": 31
+      },
+      "supported_not_assigned_gold_match": 29,
+      "self_verification_counts": {
+        "confirmed": 33,
+        "inconclusive": 2
+      },
+      "priority_counts": {
+        "P1": 21,
+        "P2": 8,
+        "P0": 6
+      },
+      "method_referenced_markdown_bytes_by_phase": {
+        "initial": 20135,
+        "resumed": 18345
+      },
+      "method_referenced_file_bytes_by_phase": {
+        "initial": 55072,
+        "resumed": 48219
+      }
+    }
+  },
+  "case_stats": {
+    "V2.2": {
+      "C01": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 1
+      },
+      "C02": {
+        "matches": 0,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 0
+      },
+      "C03": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      },
+      "C04": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 4,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "supported": 3,
+        "unsupported": 1,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 1,
+        "tool_receipts": 3
+      },
+      "C05": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 3
+      },
+      "C06": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 1
+      },
+      "C07": {
+        "matches": 0,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      },
+      "C08": {
+        "matches": 1,
+        "gold": 2,
+        "predictions": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "supported": 3,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 1
+      }
+    },
+    "V2.3": {
+      "C01": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 4,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "supported": 4,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      },
+      "C02": {
+        "matches": 0,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 0
+      },
+      "C03": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      },
+      "C04": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 3,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "supported": 3,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 1
+      },
+      "C05": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 3
+      },
+      "C06": {
+        "matches": 1,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333333333333333,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      },
+      "C07": {
+        "matches": 0,
+        "gold": 1,
+        "predictions": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "supported": 5,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 1
+      },
+      "C08": {
+        "matches": 1,
+        "gold": 2,
+        "predictions": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "supported": 3,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "invalid_anchor": 0,
+        "unsupported_P0_P1": 0,
+        "tool_receipts": 2
+      }
+    }
+  },
+  "paired_case_bootstrap": {
+    "precision": {
+      "delta": 0.009266409266409259,
+      "percentile_95": [
+        0.0,
+        0.029493087557603687
+      ]
+    },
+    "recall": {
+      "delta": 0.0,
+      "percentile_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "f1": {
+      "delta": 0.01185770750988141,
+      "percentile_95": [
+        0.0,
+        0.036363636363636376
+      ]
+    }
+  },
+  "scope": "One reviewer model per arm, checkpointed initial and resumed contexts; two blind judge contexts on disjoint cases, one judgment per prediction; selected sample only. Gold nonmatches not automatically false positives. No true negative papers. No measured billed tokens.",
+  "metadata": {
+    "dataset": "amphora/SPOT",
+    "revision": "0641b6aea2495b7262a349856d24ebeea93a8e58",
+    "papers_in_dataset": 62,
+    "eligible_papers": 34,
+    "sample_papers": 8,
+    "gold_annotations": 9,
+    "source_text_chars_per_arm": 236867,
+    "images_per_arm": 31,
+    "reviewer_model": "gpt-6.3-astra",
+    "reviewer_reasoning_effort": "high",
+    "judge_model": "gpt-6.3-astra",
+    "judge_reasoning_effort": "high",
+    "judge_contexts": 2,
+    "judge_cases_per_context": 4,
+    "repetitions_per_arm": 1,
+    "checkpoint": "C01-C02 completed before workspace-credit interruption; C03-C08 in fresh independent contexts, same model and frozen skill; hash-checked old predictions.",
+    "gold_limitation": "C07 annotation redacted/underspecified; C08 has overlapping gold records. Primary denominator remains all nine labels.",
+    "identical_matched_gold_sets": true,
+    "prediction_hashes": {
+      "V2.2/C01": "d37dbb7460a2dfd4791c1f8abbde6170d255d4483c5fb456eac4484ffe91c751",
+      "V2.2/C02": "9b7e87aaac3c0d636935ed77094998d56d90dd2216c928bc1d900e19c9b4d1cd",
+      "V2.2/C03": "741246a78174297e5c361dcae8a2180fa0b68784b724da1f42067eea3cd19dfb",
+      "V2.2/C04": "edc119984cbf02b440f94ee315de5606be4c540ab1a3174af05e49742bc93d8a",
+      "V2.2/C05": "f7a35fa2ab2473c32e88e2d63f08e1007c8c229544089515d7d10eeaa3ff76b1",
+      "V2.2/C06": "bed8b4f4993e239b6afa0cfd0285ddefc3979da60dd0ce8f659e791d08b75580",
+      "V2.2/C07": "be2ce2ed979d7aaf58fa58ac95c129581007f1f80a36454ca939b9dcf11a6ccb",
+      "V2.2/C08": "2b22151f782598dc3800897eeb7c248afce514588ff9b4473f7a9d5cbdade107",
+      "V2.3/C01": "72243f4e0736911dfe6fa5e33d13899ff8850c3b3d24231dc23ba0d4d73c3de9",
+      "V2.3/C02": "e0da96d0e9b40eafeacfb31ab22700ca44b86bab7148db0db4f7005a51be6a6d",
+      "V2.3/C03": "3b23aa850ea7a63d48b20959bb806065ba7351439e519125017e471ccaaa6749",
+      "V2.3/C04": "38a8d4d17db331a582411c0d88473b24f8fb7968bec97540cf0e18ec9faddfeb",
+      "V2.3/C05": "919e581be4dc485a50cb329b2b9605fe520b2cb2d656c52d1b1a1e6f73dd224a",
+      "V2.3/C06": "4ea139b49ed39039f63ecde8ef6ffe6162415a45dae3fa69b34f912711551420",
+      "V2.3/C07": "b50a0e37d709f0a23c0f2ce94add65aeaf22a03a39388061964825d38790b5f8",
+      "V2.3/C08": "3d1566ce61f2b60a8e1fcb9fe336812a9ab5581a0d2f4cd5df724d38c2706e5e"
+    },
+    "judge_hashes": {
+      "C01": "9d60857c0430efaa72251756f72043fcae9a923fe8795e847391f537c27e6359",
+      "C02": "9017000e32b05fafc9496a6895269d53ef4b992d4981dad2f9dc7c912a3699d5",
+      "C03": "064d418260c92455c9252334c2f18a21e4354aa61f58b88e7f608c04de47c88e",
+      "C04": "bdb9c087cca3466a78a7a9d9d8c6c9d72268b704c38c107ff39c4234ac518636",
+      "C05": "1a841b874a03adbe76e062164cc855aa2163b40584e904144dfe8fd52c74ff95",
+      "C06": "1cfeb4ccb6854a94e7570446f1b15f59eb71fd3174bf8ad99fa3c7539712a0f0",
+      "C07": "97fde6f1f228affb5146a1dee4a68d89814d43b8549657304125b913c3e74a36",
+      "C08": "b650e9c93486527351a5e366cb76c3200c84db8262c8dd0d3be1d5facbfe1b2e"
+    },
+    "billing_tokens_available": false,
+    "coverage_note": "Text/figure read coverage is reported by reviewers; excerpt anchors are mechanically verified."
+  },
+  "method_file_footprints": {
+    "V2.2": {
+      "initial": {
+        "referenced_file_sizes": {
+          "skills/content-refinement-agent/SKILL.md": 1987,
+          "skills/content-refinement-agent/references/deep-review.md": 4498,
+          "skills/content-refinement-agent/scripts/deep_review.py": 17511,
+          "skills/content-refinement-agent/scripts/review_checks.py": 2080
+        },
+        "markdown_bytes": 6485,
+        "all_file_bytes": 26076,
+        "unresolved": []
+      },
+      "resumed": {
+        "referenced_file_sizes": {
+          "skills/content-refinement-agent/../shared/domain_rhetoric_ic_design.md": 6385,
+          "skills/content-refinement-agent/../shared/domain_rhetoric_wireless_6g.md": 6333,
+          "skills/content-refinement-agent/SKILL.md": 1987,
+          "skills/content-refinement-agent/references/deep-review.md": 4498,
+          "skills/content-refinement-agent/scripts/deep_review.py": 17511,
+          "skills/content-refinement-agent/scripts/review_checks.py": 2080
+        },
+        "markdown_bytes": 19203,
+        "all_file_bytes": 38794,
+        "unresolved": []
+      }
+    },
+    "V2.3": {
+      "initial": {
+        "referenced_file_sizes": {
+          "docs/v23-audit.md": 7704,
+          "skills/content-refinement-agent/SKILL.md": 2179,
+          "skills/content-refinement-agent/references/deep-review.md": 4498,
+          "skills/content-refinement-agent/references/scientific-skills.md": 1790,
+          "skills/content-refinement-agent/scripts/deep_review.py": 17511,
+          "skills/content-refinement-agent/scripts/math_audit.py": 5063,
+          "skills/content-refinement-agent/scripts/review_checks.py": 2080,
+          "skills/content-refinement-agent/scripts/scientific_audit.py": 10283,
+          "skills/shared/domain-review.md": 3964
+        },
+        "markdown_bytes": 20135,
+        "all_file_bytes": 55072,
+        "unresolved": []
+      },
+      "resumed": {
+        "referenced_file_sizes": {
+          "docs/v23-audit.md": 7704,
+          "skills/content-refinement-agent/SKILL.md": 2179,
+          "skills/content-refinement-agent/references/deep-review.md": 4498,
+          "skills/content-refinement-agent/scripts/deep_review.py": 17511,
+          "skills/content-refinement-agent/scripts/review_checks.py": 2080,
+          "skills/content-refinement-agent/scripts/scientific_audit.py": 10283,
+          "skills/shared/domain-review.md": 3964
+        },
+        "markdown_bytes": 18345,
+        "all_file_bytes": 48219,
+        "unresolved": []
+      }
+    }
+  }
+}
