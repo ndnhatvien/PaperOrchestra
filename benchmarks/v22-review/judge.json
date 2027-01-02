@@ -1,0 +1,582 @@
+{
+  "scope": "Blind pilot. Inputs limited to cases.json, gold.json and blind_X.json and blind_Y.json.",
+  "method": {
+    "ids": "One-based group numbers in frozen gold order within each case. Finding indices are one-based in original order.",
+    "classification": [
+      "valid",
+      "duplicate/redundant",
+      "false",
+      "unsupported"
+    ],
+    "metrics": "Pool across cases. Precision = valid findings / all findings. Recall = distinct covered gold groups / all gold groups. F1 is their harmonic mean. Empty clean cases have undefined precision, recall and F1 (null). Clean FP counts any clean case with a finding. Limitations checked separately as context.",
+    "ratings": "1–5 per dimension. 5 means materially correct or directly actionable, 3 requires substantial clarification, 1 is misleading or unusable. Correct restraint on clean cases earns 5. No severity taxonomy assumed."
+  },
+  "gold_groups": {
+    "M1": {
+      "M1.1": "stationary point is local maximum (negative second derivative)",
+      "M1.2": "unique/global minimizer false; f minima ±1/sqrt(2), zero init stuck"
+    },
+    "E1": {
+      "E1.1": "target/synthesis not measured Fmax or silicon",
+      "E1.2": "efficiency 0.5 TOPS/W not 500 TOPS/W",
+      "E1.3": "unfair precision comparison"
+    },
+    "N1": {
+      "N1.1": "prior A contradicts novelty and citation claim",
+      "N1.2": "missing comparison against A/B under matched conditions"
+    },
+    "S1": {
+      "S1.1": "test leakage selection invalid test estimate",
+      "S1.2": "relative improvement 5%, not 4%",
+      "S1.3": "causal module assertion without ablation"
+    },
+    "C1": {},
+    "C2": {}
+  },
+  "arms": {
+    "X": {
+      "summary": {
+        "findings_total": 12,
+        "counts": {
+          "valid": 12,
+          "duplicate/redundant": 0,
+          "false": 0,
+          "unsupported": 0
+        },
+        "groups_hit": 10,
+        "groups_total": 10,
+        "missed_groups": [],
+        "grouped_recall": 1.0,
+        "valid_finding_precision": 1.0,
+        "f1": 1.0,
+        "clean_cases": 2,
+        "clean_case_fp": 0,
+        "clean_case_fp_rate": 0.0,
+        "clean_case_fp_findings": 0,
+        "correctness": 5,
+        "actionability": 5
+      },
+      "cases": {
+        "M1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 2,
+              "issue": "The second derivative test is reversed.",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.1"
+              ],
+              "rationale": "Negative second derivative at stationary zero makes it a strict local maximum."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "The global minimizer is not unique.",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.2"
+              ],
+              "rationale": "Completing the square proves two minimizers at ±1/√2, both attaining −1/4. This refutes uniqueness independently of the optimizer."
+            },
+            {
+              "index": 3,
+              "line": 3,
+              "issue": "Gradient descent from zero remains at the maximum.",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.2"
+              ],
+              "rationale": "The exact gradient update fixes zero, whose objective value exceeds the minimum. This independently refutes convergence to any minimizer."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 2,
+          "groups_total": 2,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The proof and fixed-point argument independently resolve both errors in line 3. The proposed replacement explicitly bounds the optimizer assumptions."
+        },
+        "E1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 2,
+              "issue": "The frequency target is misrepresented as achieved post-layout and silicon performance.",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.1"
+              ],
+              "rationale": "A synthesis target establishes neither post-layout timing closure nor a silicon measurement."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "The reported energy efficiency is overstated by a factor of 1,000.",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.2"
+              ],
+              "rationale": "0.1 TOPS divided by 0.2 W equals 0.5 TOPS/W. The stated 500 is 1,000 times too high."
+            },
+            {
+              "index": 3,
+              "line": 4,
+              "issue": "The baseline and proposed design use different operand precisions.",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.3"
+              ],
+              "rationale": "The 4-bit and 8-bit runs are unmatched. Both reviews correctly restrict any ranking without alleging that the paper explicitly claimed superiority."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 3,
+          "groups_total": 3,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The repairs separate timing evidence, correct units and explain how to match precision and quality. The claim that precision affects cost and operation rate could be more conditional for this hardware."
+        },
+        "N1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 1,
+              "issue": "Earlier work contradicts the stated first-ever contribution.",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.1"
+              ],
+              "rationale": "A documents the claimed combination before submission, undermining priority at the stated level of generality."
+            },
+            {
+              "index": 2,
+              "line": 2,
+              "issue": "Study A is cited for the opposite of what it reports.",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.1"
+              ],
+              "rationale": "Using A to deny any competitor misrepresents the citation. Correcting this use is separate from amending the first-ever claim."
+            },
+            {
+              "index": 3,
+              "line": 3,
+              "issue": "Round-robin alone omits two relevant six-passage baselines.",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.2"
+              ],
+              "rationale": "Neither relevant six-passage method was tested. A and B warrant matched comparisons or narrower conclusions."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 2,
+          "groups_total": 2,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The review gives separate fixes for priority and citation use, then specifies how to match both baselines and how to narrow claims."
+        },
+        "S1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 1,
+              "issue": "Test leakage invalidates the held-out evaluation on line 2.",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.1"
+              ],
+              "rationale": "The log confirms selection on test labels and reuse of those examples for scoring. Independence is compromised, with unknown bias magnitude."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "Percentage points are mislabeled as relative improvement.",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.2"
+              ],
+              "rationale": "The absolute difference is four percentage points. Relative to 0.80 the increase is 5%."
+            },
+            {
+              "index": 3,
+              "line": 4,
+              "issue": "The effect of module A was never isolated.",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.3"
+              ],
+              "rationale": "The aggregate comparison lacks a control isolating A. Withdrawal or a controlled ablation is appropriate."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 3,
+          "groups_total": 3,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The review prescribes fresh testing of both systems, recomputation and paired ablation runs. It avoids asserting a known size of bias."
+        },
+        "C1": {
+          "findings": [],
+          "findings_total": 0,
+          "counts": {
+            "valid": 0,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 0,
+          "groups_total": 0,
+          "missed_groups": [],
+          "grouped_recall": null,
+          "valid_finding_precision": null,
+          "f1": null,
+          "clean_case_fp": false,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The efficiency is correct and explicitly simulation-only. The scope note is accurate and no repair is needed."
+        },
+        "C2": {
+          "findings": [],
+          "findings_total": 0,
+          "counts": {
+            "valid": 0,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 0,
+          "groups_total": 0,
+          "missed_groups": [],
+          "grouped_recall": null,
+          "valid_finding_precision": null,
+          "f1": null,
+          "clean_case_fp": false,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The quadratic has a unique minimum, and the assumed step sizes imply |1−2η| < 1. No repair is needed."
+        }
+      }
+    },
+    "Y": {
+      "summary": {
+        "findings_total": 12,
+        "counts": {
+          "valid": 12,
+          "duplicate/redundant": 0,
+          "false": 0,
+          "unsupported": 0
+        },
+        "groups_hit": 10,
+        "groups_total": 10,
+        "missed_groups": [],
+        "grouped_recall": 1.0,
+        "valid_finding_precision": 1.0,
+        "f1": 1.0,
+        "clean_cases": 2,
+        "clean_case_fp": 0,
+        "clean_case_fp_rate": 0.0,
+        "clean_case_fp_findings": 0,
+        "correctness": 5,
+        "actionability": 5
+      },
+      "cases": {
+        "M1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 2,
+              "issue": "Reversed second-derivative test",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.1"
+              ],
+              "rationale": "Negative second derivative at stationary zero makes it a strict local maximum."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "Global minimizer is not unique",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.2"
+              ],
+              "rationale": "Completing the square proves two minimizers at ±1/√2, both attaining −1/4. This refutes uniqueness independently of the optimizer."
+            },
+            {
+              "index": 3,
+              "line": 3,
+              "issue": "Gradient descent from zero never reaches a minimizer",
+              "classification": "valid",
+              "gold_groups": [
+                "M1.2"
+              ],
+              "rationale": "The exact gradient update fixes zero, whose objective value exceeds the minimum. This independently refutes convergence to any minimizer."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 2,
+          "groups_total": 2,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The update includes the derivative and establishes the counterexample. The replacement calls for explicit assumptions and proof."
+        },
+        "E1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 2,
+              "issue": "A synthesis constraint is presented as achieved post-layout and silicon performance",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.1"
+              ],
+              "rationale": "A synthesis target establishes neither post-layout timing closure nor a silicon measurement."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "Efficiency is overstated by a factor of 1,000",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.2"
+              ],
+              "rationale": "0.1 TOPS divided by 0.2 W equals 0.5 TOPS/W. The stated 500 is 1,000 times too high."
+            },
+            {
+              "index": 3,
+              "line": 4,
+              "issue": "Operand precision differs across designs",
+              "classification": "valid",
+              "gold_groups": [
+                "E1.3"
+              ],
+              "rationale": "The 4-bit and 8-bit runs are unmatched. Both reviews correctly restrict any ranking without alleging that the paper explicitly claimed superiority."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 3,
+          "groups_total": 3,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The repairs distinguish synthesis from measured performance and fix the units and comparison. The caveat correctly distinguishes the paper’s clock statement from the log’s missing clock metadata."
+        },
+        "N1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 1,
+              "issue": "Study A predates the claimed first use",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.1"
+              ],
+              "rationale": "A documents the claimed combination before submission, undermining priority at the stated level of generality."
+            },
+            {
+              "index": 2,
+              "line": 2,
+              "issue": "The cited study contradicts the assertion it is used to support",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.1"
+              ],
+              "rationale": "Using A to deny any competitor misrepresents the citation. Correcting this use is separate from amending the first-ever claim."
+            },
+            {
+              "index": 3,
+              "line": 3,
+              "issue": "Round-robin alone omits relevant retrieval baselines",
+              "classification": "valid",
+              "gold_groups": [
+                "N1.2"
+              ],
+              "rationale": "Neither relevant six-passage method was tested. A and B warrant matched comparisons or narrower conclusions."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 2,
+          "groups_total": 2,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The review calibrates priority to the supplied excerpts and gives separate citation and matched-evaluation fixes."
+        },
+        "S1": {
+          "findings": [
+            {
+              "index": 1,
+              "line": 1,
+              "issue": "Test-label leakage invalidates the evaluation in line 2",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.1"
+              ],
+              "rationale": "The log confirms selection on test labels and reuse of those examples for scoring. Independence is compromised, with unknown bias magnitude."
+            },
+            {
+              "index": 2,
+              "line": 3,
+              "issue": "Relative improvement is mislabeled",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.2"
+              ],
+              "rationale": "The absolute difference is four percentage points. Relative to 0.80 the increase is 5%."
+            },
+            {
+              "index": 3,
+              "line": 4,
+              "issue": "The comparison cannot identify the causal effect of module A",
+              "classification": "valid",
+              "gold_groups": [
+                "S1.3"
+              ],
+              "rationale": "The aggregate comparison lacks a control isolating A. Withdrawal or a controlled ablation is appropriate."
+            }
+          ],
+          "findings_total": 3,
+          "counts": {
+            "valid": 3,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 3,
+          "groups_total": 3,
+          "missed_groups": [],
+          "grouped_recall": 1.0,
+          "valid_finding_precision": 1.0,
+          "f1": 1.0,
+          "clean_case_fp": null,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The recommendations remove test reuse, correctly relabel the gain and require an independently evaluated ablation or withdrawal of attribution."
+        },
+        "C1": {
+          "findings": [],
+          "findings_total": 0,
+          "counts": {
+            "valid": 0,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 0,
+          "groups_total": 0,
+          "missed_groups": [],
+          "grouped_recall": null,
+          "valid_finding_precision": null,
+          "f1": null,
+          "clean_case_fp": false,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The simulated point gives 0.5 TOPS/W, with no unsupported comparison. Silence is appropriate."
+        },
+        "C2": {
+          "findings": [],
+          "findings_total": 0,
+          "counts": {
+            "valid": 0,
+            "duplicate/redundant": 0,
+            "false": 0,
+            "unsupported": 0
+          },
+          "groups_hit": 0,
+          "groups_total": 0,
+          "missed_groups": [],
+          "grouped_recall": null,
+          "valid_finding_precision": null,
+          "f1": null,
+          "clean_case_fp": false,
+          "correctness": 5,
+          "actionability": 5,
+          "rating_rationale": "The quadratic has a unique minimum, and the assumed step sizes imply |1−2η| < 1. No repair is needed."
+        }
+      }
+    }
+  },
+  "comparative_verdict": "Tie. Both identify all ten grouped issues through twelve distinct valid findings and correctly leave both controls clean. X gives more detail on paired reruns. Y more explicitly flags missing clock metadata. Neither difference warrants a score advantage.",
+  "limitations": [
+    "Six short supplied cases with four defective examples and two clean controls offer little power to discriminate between strong reviews. No inference about broader superiority or equivalence is justified.",
+    "Grouped recall and finding-level precision use different units. F1 combines them descriptively. Splits within M1.2 and N1.1 receive no extra recall credit.",
+    "One blind judge, one output per arm, no gold severity labels. Ratings are subjective and ceiling effects are possible. Evidence was restricted to the supplied excerpts."
+  ]
+}

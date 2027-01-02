@@ -1,3 +1,11 @@
+## V2.2.0 — Deep Scientific Review
+
+- Active refinement uses independent issue verification and stable, evidence-linked closure, not score-based acceptance or arbitrary concession delays. Legacy scripts retained for historical replay.
+- Segment risk routing, bounded context slices and global review checks; precise source/search logs, cutoff and scope disclosure, independently audited coverage.
+- Required receipt-bound scientific review ledger on final gate; standalone review, exact arithmetic/paired-observation check receipts, opt-in local scientific-skills routing.
+- Existing human evidence, page QA, strict compile and workflow receipts retained.
+- Synthetic adversarial regression, paired gate and strong-model review pilot. See docs/v22-review.md and benchmarks/v22-review/.
+
 # Changelog
 
 All notable changes to PaperOrchestra are documented here.

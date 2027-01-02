@@ -1,3 +1,7 @@
+## V2.2 review validation
+
+See [paired gate and GPT-6.3 Astra pilot](v22-review/README.md). Deterministic and model results are reported separately.
+
 # V2.1 validation and benchmark
 
 ## V2.1 paired release-gate pilot (2027-01-02)

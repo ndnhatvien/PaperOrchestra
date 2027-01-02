@@ -1,3 +1,5 @@
+> **Historical V2.1 reference:** Use [Deep Scientific Review V2.2](deep-review.md) for current workflow and evidence-based closure. Scores and concession cadence are not current acceptance rules.
+
 # Halt Rules
 
 Source: arXiv:2604.05018, §4 Step 5 ("Iterative Content Refinement"):

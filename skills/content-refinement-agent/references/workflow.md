@@ -1,3 +1,5 @@
+> **Historical V2.1 reference:** Use [Deep Scientific Review V2.2](deep-review.md) for current workflow and evidence-based closure. Scores and concession cadence are not current acceptance rules.
+
 # Detailed legacy workflow (retained reference)
 
 V2 SKILL.md is authoritative for privacy, strict verification, evidence, context budgets and revised CLI contracts. Load only the relevant section; legacy prompts and professional procedures are retained.

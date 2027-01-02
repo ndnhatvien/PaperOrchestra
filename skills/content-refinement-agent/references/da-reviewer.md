@@ -1,3 +1,5 @@
+> **Historical V2.1 reference:** Use [Deep Scientific Review V2.2](deep-review.md) for current workflow and evidence-based closure. Scores and concession cadence are not current acceptance rules.
+
 # Devil's Advocate Reviewer Protocol
 
 ## Role

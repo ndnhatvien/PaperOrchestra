@@ -1,3 +1,5 @@
+> V2.2 adds a mandatory scientific review ledger and refinement receipt output; see docs/v22-review.md. Original V2.1 provenance and page checks below remain required.
+
 # V2.1 integrity and resumable workflow
 
 Load only for stage recovery or finalization. All commands are local from the
@@ -26,7 +28,7 @@ python skills/paper-orchestra/scripts/workflow_state.py record --workspace works
 | plotting | outline | figures/captions.json and all figure files |
 | literature | outline | citation_pool.json, refs.bib, drafts/intro_relwork.tex |
 | draft | plotting + literature | drafts/paper.tex |
-| refinement | draft | final/paper.tex |
+| refinement | draft | final/paper.tex, refinement/deep-review.json (V2.2) |
 | final | refinement | final/paper.pdf, final/refs.bib, final/compilation_status.json |
 
 Plotting without figures may use `record --stage plotting --skip-plotting
@@ -137,7 +139,7 @@ Do not edit the PDF to bypass the source. PDF prep is not visual review.
 ## 4. Final gate
 
 ```bash
-python skills/paper-orchestra/scripts/final_gate.py --workspace workspace --review HUMAN_CLAIM_REVIEW.json --source-review HUMAN_SOURCE_REVIEW.json --visual-review HUMAN_VISUAL_REVIEW.json
+python skills/paper-orchestra/scripts/final_gate.py --workspace workspace --review HUMAN_CLAIM_REVIEW.json --source-review HUMAN_SOURCE_REVIEW.json --visual-review HUMAN_VISUAL_REVIEW.json --deep-review workspace/refinement/deep-review.json
 ```
 
 All inputs are required for V2.1 final readiness. No draft-only waiver marks a

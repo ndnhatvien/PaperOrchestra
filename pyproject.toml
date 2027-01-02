@@ -1,6 +1,6 @@
 [project]
 name = "paperorchestra"
-version = "2.1.0"
+version = "2.2.0"
 description = "Host-agent scientific manuscript workflow and deterministic validation helpers"
 requires-python = ">=3.12"
 dependencies = [

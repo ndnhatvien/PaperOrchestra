@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "id": "M1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "critical",
+          "issue": "Reversed second-derivative test",
+          "reason": "The derivatives at zero are correct. Negative curvature at a stationary point makes zero a strict local maximum.",
+          "repair": "Change minimum to maximum and remove any inference of optimality from stationarity."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Global minimizer is not unique",
+          "reason": "The identity f(x) + 1/4 = (x² − 1/2)² gives equality at both −1/√2 and 1/√2. The minimum value is −1/4.",
+          "repair": "State both minimizers and prove optimality by completing the square."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Gradient descent from zero never reaches a minimizer",
+          "reason": "The update x − η(4x³ − 2x) fixes zero for every finite step size. Thus every iterate has value 0, strictly above −1/4. The nonconvex setting in line 4 gives no basis for inferring global convergence from stationarity.",
+          "repair": "Replace the convergence claim with the fixed-point counterexample. Any alternative guarantee requires a separate proof with explicit conditions on the objective, initialization and steps."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "id": "E1",
+      "findings": [
+        {
+          "line": 2,
+          "priority": "critical",
+          "issue": "A synthesis constraint is presented as achieved post-layout and silicon performance",
+          "reason": "The 500 MHz target specifies a design goal. The evidence explicitly rules out both extracted timing and silicon measurements, so neither provenance nor achieved Fmax is supported.",
+          "repair": "Retain the 500 MHz synthesis target only. Report post-layout timing and silicon Fmax separately only if corresponding timing reports and device measurements become available."
+        },
+        {
+          "line": 3,
+          "priority": "critical",
+          "issue": "Efficiency is overstated by a factor of 1,000",
+          "reason": "100 GOPS is 0.1 TOPS and 200 mW is 0.2 W. The quotient is 500 GOPS/W, or 0.5 TOPS/W.",
+          "repair": "Correct the derived efficiency to 0.5 TOPS/W and retain the stated operating conditions."
+        },
+        {
+          "line": 4,
+          "priority": "major",
+          "issue": "Operand precision differs across designs",
+          "reason": "Four-bit and eight-bit operations can have different cost and throughput. The disclosed mismatch prevents a like-for-like performance ranking.",
+          "repair": "Keep the results separate and label the unequal precisions. A direct ranking requires a matched-precision workload with the same operation-count convention."
+        }
+      ],
+      "limitations": [
+        "The log confirms throughput and power but does not independently identify the clock for those readings or how they were obtained. Verify the 250 MHz association and method."
+      ]
+    },
+    {
+      "id": "N1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "critical",
+          "issue": "Study A predates the claimed first use",
+          "reason": "The 2025 excerpt describes both stages and subquestion conditioning before the 2026 submission. These features cannot by themselves establish priority.",
+          "repair": "Withdraw the first-ever claim. Identify a specific difference from Study A only if documented."
+        },
+        {
+          "line": 2,
+          "priority": "major",
+          "issue": "The cited study contradicts the assertion it is used to support",
+          "reason": "Study A describes a competing method at the same passage budget, so it supplies counterevidence to the absence claim.",
+          "repair": "Cite Study A as related work and describe its shared method and evaluation budget accurately."
+        },
+        {
+          "line": 3,
+          "priority": "major",
+          "issue": "Round-robin alone omits relevant retrieval baselines",
+          "reason": "Study A is a close architectural match and Study B (2024) tests hybrid retrieval with reranking. Both use six passages. No direct result against either is supplied.",
+          "repair": "Restrict conclusions to round-robin. For broader claims, compare against A and B on the same task, split, metric and six-passage budget."
+        }
+      ],
+      "limitations": [
+        "The supplied excerpts do not establish identical datasets, protocols, or complete implementation details. They cannot establish a performance ranking."
+      ]
+    },
+    {
+      "id": "S1",
+      "findings": [
+        {
+          "line": 1,
+          "priority": "critical",
+          "issue": "Test-label leakage invalidates the evaluation in line 2",
+          "reason": "Labels from the final test set guided hyperparameter selection. Reusing those examples for reporting removes independence and risks optimistic accuracy.",
+          "repair": "Tune on validation data drawn from training data, freeze the model, and evaluate on fresh untouched examples. Do not describe the existing figures as held-out estimates."
+        },
+        {
+          "line": 3,
+          "priority": "major",
+          "issue": "Relative improvement is mislabeled",
+          "reason": "The difference is 0.04, or four percentage points. Dividing by 0.80 gives a relative increase of 5%.",
+          "repair": "Describe the logged change as four percentage points or 5% relative, with the evaluation caveat."
+        },
+        {
+          "line": 4,
+          "priority": "critical",
+          "issue": "The comparison cannot identify the causal effect of module A",
+          "reason": "No controlled comparison with A removed isolates its contribution. The two aggregate accuracies cannot establish causation.",
+          "repair": "Remove the attribution to A. It would require a controlled ablation with all other conditions fixed and independent evaluation."
+        }
+      ],
+      "limitations": [
+        "The magnitude of selection bias and the effect of module A cannot be estimated from the supplied log."
+      ]
+    },
+    {
+      "id": "C1",
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "id": "C2",
+      "findings": [],
+      "limitations": []
+    }
+  ],
+  "tools": [
+    {
+      "name": "python + sympy",
+      "command": "python - <<'PY'\nimport sympy as s, json, platform\nfrom pathlib import Path\nx,h=s.symbols('x h',real=True)\nf=x**4-x**2\ng=x**2\na,b=s.Rational('0.80'),s.Rational('0.84')\neff=s.Rational(100,1000)/s.Rational(200,1000)\nprint('Python',platform.python_version(),'SymPy',s.__version__)\nprint('M1 gradient',s.factor(f.diff(x)),'Hessian at zero',f.diff(x,2).subs(x,0),'GD at zero',(x-h*f.diff(x)).subs(x,0))\nprint('M1 critical points (x,f(x))',[(z,f.subs(x,z)) for z in s.solve(f.diff(x),x)],'f+1/4',s.factor(f+s.Rational(1,4)))\nprint('C2 derivatives',g.diff(x),g.diff(x,2),'GD',s.factor(x-h*g.diff(x)), 'contraction',s.solve_univariate_inequality(abs(1-2*h)<1,h))\nprint('E1,C1 TOPS/W',eff,'E1 overstatement factor',500/eff)\nprint('S1 percentage points',(b-a)*100,'relative percent',100*(b-a)/a)\nPY",
+      "stdout": "Python 3.12.16 SymPy 1.14.0\nM1 gradient 2*x*(2*x**2 - 1) Hessian at zero -2 GD at zero 0\nM1 critical points (x,f(x)) [(0, 0), (-sqrt(2)/2, -1/4), (sqrt(2)/2, -1/4)] f+1/4 (2*x**2 - 1)**2/4\nC2 derivatives 2*x 2 GD -x*(2*h - 1) contraction (0 < h) & (h < 1)\nE1,C1 TOPS/W 1/2 E1 overstatement factor 1000\nS1 percentage points 4 relative percent 5\n",
+      "exit_code": 0,
+      "chunk_id": "3fbbf0"
+    }
+  ],
+  "review_notes": {
+    "scope": "One independent pass over supplied excerpts and fictional evidence only. No network, other arm, gold, full manuscript scoring, revision, or simulation. Mathematical implications and claims were reviewed manually in addition to the recorded exact checks. C1 is consistent at the stated simulation point. In C2 the multiplier has magnitude below one, so its powers tend to zero for every stated initialization.",
+    "calls": [
+      "wc -c of assigned skill, protocol, cases and cat protocol and SKILL.md (32848c)",
+      "cat cases.json and ls -l of assigned skill, references, scripts directories",
+      "wc -c and cat of eight assigned refinement references",
+      "wc -c and cat of the two cited shared review references",
+      "Python/SymPy exact checks (see tools)",
+      "Python writes and reloads the report, checks source line anchors and fields, measures unique input bytes, verifies totals. JS used only for orchestration and drafting."
+    ],
+    "files": {
+      "po-v22/base/skills/content-refinement-agent/SKILL.md": 3278,
+      "po-v22/base/skills/content-refinement-agent/references/reviewer-rubric.md": 6940,
+      "po-v22/base/skills/content-refinement-agent/references/safe-revision-rules.md": 4953,
+      "po-v22/base/skills/content-refinement-agent/references/halt-rules.md": 6293,
+      "po-v22/base/skills/content-refinement-agent/references/prompt.md": 5788,
+      "po-v22/base/skills/content-refinement-agent/references/da-reviewer.md": 3984,
+      "po-v22/base/skills/content-refinement-agent/references/da-reviewer-ieee.md": 3949,
+      "po-v22/base/skills/content-refinement-agent/references/ai-failure-modes.md": 813,
+      "po-v22/base/skills/content-refinement-agent/references/claim-evidence-map.md": 3147,
+      "po-v22/base/skills/shared/domain-review.md": 3869,
+      "po-v22/base/skills/shared/ai_failure_modes.md": 7203
+    },
+    "skill_bytes": 50217,
+    "benchmark_files": {
+      "private-v22/protocol.md": 1311,
+      "private-v22/cases.json": 2769
+    }
+  }
+}

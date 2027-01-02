@@ -1,4 +1,4 @@
-"""Real TeX + Poppler end-to-end synthetic gate; no model or actual author approval."""
+"""Real TeX + Poppler end-to-end synthetic V2.1/V2.2 gate; no model or actual author approval."""
 import argparse
 import json
 from pathlib import Path
@@ -13,6 +13,8 @@ from integrity_io import digest, load_json
 import workflow_state as state
 import source_evidence_gate as evidence
 import pdf_qa
+sys.path.insert(0, str(ROOT / "skills/content-refinement-agent/scripts"))
+import deep_review
 from reportlab.pdfgen import canvas
 
 
@@ -68,7 +70,6 @@ def main():
         write("drafts/paper.tex", tex)
         state.record(ws, "draft", [], ["drafts/paper.tex"])
         write("final/paper.tex", tex)
-        state.record(ws, "refinement", [], ["final/paper.tex"])
         if cfg.fixture_pdf:
             # Exercise real Poppler and all gates without claiming a TeX run.
             print("FIXTURE MODE: ReportLab PDF, synthetic compilation receipt; TeX NOT_VERIFIED")
@@ -84,8 +85,6 @@ def main():
                    for name in ("paper.tex", "paper.pdf", "refs.bib")}})
         else:
             run("compile_paper.py", "--workspace", ws)
-        state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
-        run("workflow_state.py", "verify", "--workspace", ws, "--stage", "final")
         inv = evidence.inventory(ws)
         assert len(inv["citations"]) == 1 and not inv["claims"]
         source = ws / "evidence/fixture.pdf"
@@ -99,6 +98,24 @@ def main():
                   "page": 1, "locator": "PDF page 1", "excerpt": "Prior results use a fixture."}
         row = {"id": inv["citations"][0]["id"], "key": "fixture", "status": "supported",
                "reason": "synthetic fixture only", "source_identity": "fixture", "anchors": [anchor]}
+        # Synthetic review controls only; no actual LLM/human review. The local
+        # fictional primary source stands in for a search result in this test.
+        sources = sorted(deep_review.FINAL_SOURCES | {"evidence/fixture.pdf"})
+        plan = deep_review.plan(ws, "final/paper.tex", sources, "standard", "general", "fixture-author")
+        coverage = []
+        for task in plan["tasks"]:
+            c = {"task": task["id"], "critic": "fixture-critic", "checked_by": "fixture-verifier",
+                 "state": "checked", "reason": "synthetic coverage", "audit_reason": "synthetic audit"}
+            if task["role"] in ("novelty", "baseline"):
+                c.update(scope="external", search_log=[{"query": "fictional search fixture",
+                    "cutoff": "2026-01-01", "result": "found", "source_id": "fixture", "published":"2025-01-01", "comparison":"comparable", "conditions":"synthetic", "anchor": anchor.copy()}])
+            coverage.append(c)
+        ledger = {"schema": 1, "plan": plan, "coverage": coverage, "findings": [],
+                  "meta_reviewer": "fixture-meta", "meta_summary": "synthetic-only test"}
+        deep_path = store("refinement/deep-review.json", ledger)
+        state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+        state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+        run("workflow_state.py", "verify", "--workspace", ws, "--stage", "final")
         reviewer = "Synthetic test fixture; NOT author approval"
         source_review = {"schema": 1, "hashes": inv["hashes"], "reviewer": reviewer,
                          "reviewed_all_claims_and_citations": True, "claims": [], "citations": [row]}
@@ -121,7 +138,7 @@ def main():
                           **{k: True for k in pdf_qa.CHECKS}} for p in data["pages"]]}
         visual = store("visual-review.json", vis)
         args = ("--workspace", ws, "--review", review, "--source-review", source_path,
-                "--visual-review", visual)
+                "--visual-review", visual, "--deep-review", deep_path)
         observations = []
 
         def paired(case, expected):
@@ -129,9 +146,10 @@ def main():
             row = {"case": case, "expected_exit": expected, "candidate_exit": result.returncode}
             if cfg.baseline_root:
                 old = cfg.baseline_root / "skills/paper-orchestra/scripts/final_gate.py"
-                previous = subprocess.run([sys.executable, str(old), "--workspace", str(ws),
-                                          "--review", str(review)], capture_output=True,
-                                          text=True, timeout=180)
+                old_args = [sys.executable, str(old), "--workspace", str(ws), "--review", str(review)]
+                if "--source-review" in old.read_text():
+                    old_args += ["--source-review", str(source_path), "--visual-review", str(visual)]
+                previous = subprocess.run(old_args, capture_output=True, text=True, timeout=180)
                 row["baseline_exit"] = previous.returncode
             observations.append(row)
 
@@ -164,6 +182,37 @@ def main():
         write("inputs/idea.md", "Synthetic data")
         write("final/paper.tex", "modified manuscript")
         paired("stale_manuscript", 1)
+        write("final/paper.tex", tex)
+
+        def deep_case(name, altered, expected=1):
+            # Fresh receipts isolate semantic contract failure from stale hash failure.
+            store("refinement/deep-review.json", altered)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+            paired(name, expected)
+            store("refinement/deep-review.json", ledger)
+            state.record(ws, "refinement", [], sorted(state.REQUIRED_OUTPUTS["refinement"]))
+            state.record(ws, "final", [], sorted(state.REQUIRED_OUTPUTS["final"]))
+
+        import copy
+        altered = copy.deepcopy(ledger)
+        altered["coverage"].pop()
+        deep_case("deep_review_missing_coverage", altered)
+        altered = copy.deepcopy(ledger)
+        altered["meta_reviewer"] = "fixture-critic"
+        deep_case("deep_review_self_meta", altered)
+        altered = copy.deepcopy(ledger)
+        target = next(c for c in altered["coverage"] if c["task"] == "ALL:novelty")
+        target["search_log"] = [{"query": "synthetic", "cutoff": "2025-12-31", "result": "empty"}]
+        deep_case("deep_review_empty_search", altered)
+        altered = copy.deepcopy(ledger)
+        altered["findings"] = [{"id":"F1", "task":"S001:claim_logic", "priority":"P0",
+            "issue":"Synthetic standing critical", "consequence":"invalid fixture result", "repair":"fix",
+            "anchor":{"start":1,"end":1,"excerpt":"Prior results use a fixture"},
+            "status":"open","verification":{"by":"fixture-verifier","verdict":"confirmed",
+            "reason":"synthetic test","sources":[],"checks":[]}}]
+        altered["overall_score"] = 100
+        deep_case("deep_review_p0_score_override", altered)
         result = {"scope": "paired synthetic gate behavior, not LLM quality or author approval",
                   "pdf_mode": "reportlab_fixture" if cfg.fixture_pdf else "real_tex",
                   "cases": observations}
