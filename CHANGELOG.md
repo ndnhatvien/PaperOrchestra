@@ -1,3 +1,10 @@
+## V2.4.0 — Evidence-Aware Review
+
+- Explicit claim facets, exact anchored source graph and material evidence gate.
+- Source quality warnings and retracted direct reliance block; optional inert report import and advisory gap/style findings.
+- Compact on-demand reviewer reference; selected installed-scientific-skills routing.
+- All V2.3 and human gates retained; refresh receipts for final workspaces.
+
 ## V2.3.0 — Independent Scientific Audit
 
 - Add receipt-bound cross-section audit; independent criticality must account for every reproducible candidate. No score overrides.

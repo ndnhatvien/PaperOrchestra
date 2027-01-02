@@ -20,6 +20,7 @@ def main():
                    help="Human-authored review of every rendered PDF page")
     p.add_argument("--deep-review", required=True, type=Path, help="Fresh V2.2 scientific review ledger")
     p.add_argument("--audit", required=True, type=Path, help="Fresh V2.3 scientific audit ledger")
+    p.add_argument("--evidence-review", required=True, type=Path, help="Fresh V2.4 evidence-aware review ledger")
     a = p.parse_args()
     ws = a.workspace.resolve()
     final = ws / "final"
@@ -31,6 +32,8 @@ def main():
             raise ValueError("deep review must be the receipt-bound refinement/deep-review.json")
         if a.audit.resolve() != ws / "refinement/scientific-audit.json":
             raise ValueError("audit must be receipt-bound refinement/scientific-audit.json")
+        if a.evidence_review.resolve() != ws / "refinement/evidence-review.json":
+            raise ValueError("evidence review must be receipt-bound refinement/evidence-review.json")
         status = json.loads((final/"compilation_status.json").read_text(encoding="utf-8"))
         if status.get("status") != "compiled":
             raise ValueError("fresh strict compilation required")
@@ -55,6 +58,7 @@ def main():
         print(f"BLOCK: {exc}", file=sys.stderr)
         return 1
     gates = [
+        ("content-refinement-agent/scripts/evidence_review.py", "verify", "--workspace", ws, "--deep-review", "refinement/deep-review.json", "--evidence-review", "refinement/evidence-review.json", "--final"),
         ("content-refinement-agent/scripts/scientific_audit.py", "--workspace", ws, "--deep-review", a.deep_review, "--audit", a.audit, "--final"),
         ("content-refinement-agent/scripts/deep_review.py", "verify", "--workspace", ws, "--ledger", a.deep_review, "--final"),
         ("literature-review-agent/scripts/validate_pool.py", "--pool", pool, "--final"),
@@ -80,7 +84,7 @@ def main():
         if subprocess.run([sys.executable, str(SKILLS/gate), *map(str, args)], check=False).returncode:
             print(f"BLOCK: {gate} failed", file=sys.stderr)
             return 1
-    print("PASS: chained receipts, scientific audit, deep review ledger, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
+    print("PASS: chained receipts, evidence review, scientific audit, deep review ledger, final integrity, local evidence and human page review match. Venue compliance and submission remain human responsibilities.")
     return 0
 
 if __name__ == "__main__":

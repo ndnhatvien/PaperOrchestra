@@ -8,6 +8,9 @@ import sys
 
 ROUTES = {
     "general": ["q1-paper-reviewer"],
+    "claim_source": ["q1-paper-reviewer"],
+    "style": ["q1-paper-reviewer", "senior-ieee-reviewer"],
+    "gap": ["q1-paper-reviewer"],
     "ieee": ["q1-paper-reviewer", "senior-ieee-reviewer"],
     "wireless": ["senior-ieee-reviewer"],
     "ic": ["senior-ieee-reviewer", "senior-ic-design-reviewer", "ic-experiment-auditor"],
@@ -18,7 +21,7 @@ ROUTES = {
 DRAWINGS = set(ROUTES["drawing"])
 
 
-def route(root, purpose, approved, drawing=None):
+def route(root, purpose, approved, drawing=None, selected=None):
     if approved is not True:
         return {"status": "not_authorized", "available": [], "missing": []}
     root = Path(root).resolve(strict=True)
@@ -30,6 +33,9 @@ def route(root, purpose, approved, drawing=None):
         names = [drawing]
     else:
         names = ROUTES[purpose]
+    if selected is not None:
+        if selected not in names:raise ValueError("selected specialist not eligible for task")
+        names = [selected]
     available, missing = [], []
     for name in names:
         path = root / name / "SKILL.md"
@@ -50,10 +56,11 @@ def main():
     p.add_argument("--root", required=True, type=Path)
     p.add_argument("--purpose", required=True, choices=ROUTES)
     p.add_argument("--drawing", choices=sorted(DRAWINGS))
+    p.add_argument("--selected", help="Load one eligible specialist only")
     p.add_argument("--approved", action="store_true")
     a=p.parse_args()
     try:
-        print(json.dumps(route(a.root,a.purpose,a.approved,a.drawing),indent=2))
+        print(json.dumps(route(a.root,a.purpose,a.approved,a.drawing,a.selected),indent=2))
     except (OSError, ValueError, KeyError) as e:
         print(f"BLOCK: {e}",file=sys.stderr)
         return 1
